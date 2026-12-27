@@ -1,7 +1,7 @@
 name: solana-alerts
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "3-59/10 * * * *"
   workflow_dispatch:
 concurrency: alerts
 jobs:
@@ -24,7 +24,7 @@ jobs:
 
           # Your filters
           MIN_LIQUIDITY = 20000
-          MIN_VOLUME_24H = 50000
+          MIN_VOLUME_24H = 30000
           MAX_AGE_HOURS = 24
           MAX_ALERTS_PER_RUN = 5
           SKIP_PAID_BOOSTS = True
@@ -162,6 +162,9 @@ jobs:
               if top1 > MAX_TOP_WALLET or top10 > MAX_TOP10 or (total and total < MIN_HOLDERS):
                   print("rejected for holders:", a, total, top1, top10)
                   continue
+              info = p.get("info") or {}
+              links = "".join(f"{x.get('type') or 'website'}: {x.get('url')}\n"
+                              for x in (info.get("websites") or []) + (info.get("socials") or []))
               warns = ", ".join(r["name"] for r in risks) or "none listed"
               lp = summary.get("lpLockedPct")
               lp = "unknown" if lp is None else f"{lp:.0f}%"
@@ -173,13 +176,15 @@ jobs:
                    f"Holders: {total or 'unknown'}\n"
                    f"Top wallet: {top1:.0f}% | Top 10: {top10:.0f}%\n"
                    + ("PAID BOOST (promoted)\n" if a in boosts else "")
-                   + f"Passed basic checks, can still go to zero.\n\nCA: {a}\n{p['url']}")
+                   + f"Passed basic checks, can still go to zero.\n\nCA: {a}\n{p['url']}\n"
+                   + (f"\nLinks (unverified):\n{links}" if links else "\nNo website or socials listed"))
               sent.append(a)
               tracked.append({"ca": a, "pair": p["pairAddress"], "symbol": p["baseToken"]["symbol"],
                               "price": float(p["priceUsd"]), "liq": liq, "time": now})
               watch.pop(a, None)
               count += 1
 
+          print(f"watching {len(watch)}, passed market filters {len(passed)}, alerts sent {count}")
           json.dump({"watch": watch, "sent": sent[-3000:], "tracked": tracked,
                      "stats": stats, "boosts": boosts}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
