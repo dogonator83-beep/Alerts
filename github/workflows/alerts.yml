@@ -1,0 +1,62 @@
+name: solana-alerts
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+concurrency: alerts
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache@v4
+        with:
+          path: seen.json
+          key: seen-${{ github.run_id }}
+          restore-keys: seen-
+      - name: Scan and alert
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          cat > bot.py <<'PY'
+          import json, os, time, urllib.parse, urllib.request
+
+          # Your filters
+          MIN_LIQUIDITY = 20000
+          MIN_VOLUME_24H = 50000
+          MAX_AGE_HOURS = 24
+
+          def get(url, data=None):
+              req = urllib.request.Request(url, data=data, headers={"User-Agent": "alerts"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.load(r)
+
+          def send(text):
+              body = urllib.parse.urlencode({"chat_id": os.environ["CHAT_ID"], "text": text}).encode()
+              get("https://api.telegram.org/bot" + os.environ["TOKEN"] + "/sendMessage", body)
+
+          seen = json.load(open("seen.json")) if os.path.exists("seen.json") else []
+          if os.environ.get("TEST") == "true":
+              send("Test: your alert bot is connected.")
+
+          api = "https://api.dexscreener.com"
+          new = [t["tokenAddress"] for t in get(api + "/token-profiles/latest/v1")
+                 if t["chainId"] == "solana" and t["tokenAddress"] not in seen]
+
+          for i in range(0, len(new), 30):
+              for p in get(api + "/tokens/v1/solana/" + ",".join(new[i:i+30])):
+                  addr = p["baseToken"]["address"]
+                  liq = (p.get("liquidity") or {}).get("usd", 0)
+                  vol = (p.get("volume") or {}).get("h24", 0)
+                  age = (time.time() - p.get("pairCreatedAt", 0) / 1000) / 3600
+                  if (addr in new and addr not in seen and liq >= MIN_LIQUIDITY
+                          and vol >= MIN_VOLUME_24H and age <= MAX_AGE_HOURS):
+                      send(f"{p['baseToken']['symbol']} (NOT safety checked)\n"
+                           f"Liquidity: ${liq:,.0f}\n24h volume: ${vol:,.0f}\n"
+                           f"Age: {age:.1f}h\nCA: {addr}\n{p['url']}")
+                      seen.append(addr)
+
+          json.dump(seen[-2000:], open("seen.json", "w"))
+          PY
+          python3 bot.py
