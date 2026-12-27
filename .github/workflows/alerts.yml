@@ -46,11 +46,12 @@ jobs:
           MAX_PUMP_5M = 30         # skip sudden spikes
           MIN_LIQ_TO_MCAP = 0.15   # pool size compared with market cap
           # Paper trading (pretend money only, no wallet is connected)
-          STAKE = 10               # euros per pretend trade
+          STAKE = 6                # euros per pretend trade (about 7 dollars)
           TAKE_PROFIT = 0.5        # sell at +50%
           STOP_LOSS = 0.3          # sell at -30%
           MAX_HOLD_MIN = 60        # sell after 1 hour
-          COSTS = 0.04             # assumed fees and slippage, buy plus sell
+          COSTS = 0.05             # assumed fees and slippage, buy plus sell
+          SCALP_TP, SCALP_SL, SCALP_MIN = 0.15, 0.10, 15   # quick test on the same coins
 
           DEX = "https://api.dexscreener.com"
           RUG = "https://api.rugcheck.xyz/v1/tokens/"
@@ -77,6 +78,7 @@ jobs:
           paper = state.get("paper", [])
           book = state.get("book", {"trades": 0, "wins": 0, "profit": 0.0})
           history = state.get("history", [])
+          scalp = state.get("scalp", {"trades": 0, "wins": 0, "profit": 0.0})
 
           # Scorecard and crash warnings for coins already sent
           try:
@@ -124,26 +126,31 @@ jobs:
                   price = float((pools.get(t["pair"]) or {}).get("priceUsd") or 0)
                   mins = (now - t["time"]) / 60
                   change = price / t["price"] - 1 if price else -1.0
-                  if price and change >= TAKE_PROFIT:
+                  quick = t.get("mode") == "scalp"
+                  tp, sl, hold = ((SCALP_TP, SCALP_SL, SCALP_MIN) if quick
+                                  else (TAKE_PROFIT, STOP_LOSS, MAX_HOLD_MIN))
+                  score = scalp if quick else book
+                  tag = "SCALP" if quick else "NORMAL"
+                  if price and change >= tp:
                       why = "take profit"
-                  elif price and change <= -STOP_LOSS:
+                  elif price and change <= -sl:
                       why = "stop loss"
-                  elif mins >= MAX_HOLD_MIN:
+                  elif mins >= hold:
                       why = "time limit" if price else "no market data, counted as total loss"
                   else:
                       continue
                   result = max(STAKE * (change - COSTS), -STAKE)
-                  book["trades"] += 1
-                  book["wins"] += result > 0
-                  book["profit"] += result
+                  score["trades"] += 1
+                  score["wins"] += result > 0
+                  score["profit"] += result
                   title = {"take profit": "✅ TAKE PROFIT HIT", "stop loss": "🛑 STOP LOSS HIT",
                            "time limit": "⏱ TIME LIMIT"}.get(why, "⚠️ NO DATA")
-                  history.append({"symbol": t["symbol"], "pair": t["pair"], "why": why, "time": now,
+                  history.append({"mode": tag, "symbol": t["symbol"], "pair": t["pair"], "why": why, "time": now,
                                   "change": change, "result": result})
-                  send(f"{title}: PAPER SELL {t['symbol']} ({why})\n"
+                  send(f"{title}: {tag} PAPER SELL {t['symbol']} ({why})\n"
                        f"Price {change * 100:+.0f}% after {mins:.0f} min\n"
                        f"Result after costs: {result:+.2f} EUR (pretend)\n"
-                       f"Total: {book['profit']:+.2f} EUR, {book['wins']} of {book['trades']} trades won")
+                       f"{tag} total: {score['profit']:+.2f} EUR, {score['wins']} of {score['trades']} trades won")
                   paper.remove(t)
           except Exception as e:
               print("paper trading failed, will retry:", e)
@@ -269,9 +276,11 @@ jobs:
                    f"- Top wallet {top1:.0f}% (max {MAX_TOP_WALLET}%), top 10 {top10:.0f}% (max {MAX_TOP10}%)\n"
                    f"- Holders {total or 'unknown'}\n"
                    f"- No mint or freeze power, no RugCheck danger flag\n"
-                   f"Sells at +{TAKE_PROFIT:.0%}, -{STOP_LOSS:.0%} or after {MAX_HOLD_MIN} min")
+                   f"Normal test sells at +{TAKE_PROFIT:.0%}, -{STOP_LOSS:.0%} or after {MAX_HOLD_MIN} min\n"
+                   f"Scalp test sells at +{SCALP_TP:.0%}, -{SCALP_SL:.0%} or after {SCALP_MIN} min")
               paper.append({"ca": a, "pair": p["pairAddress"], "symbol": p["baseToken"]["symbol"],
                             "price": float(p["priceUsd"]), "time": now})
+              paper.append(dict(paper[-1], mode="scalp"))
               sent.append(a)
               tracked.append({"ca": a, "pair": p["pairAddress"], "symbol": p["baseToken"]["symbol"],
                               "price": float(p["priceUsd"]), "liq": liq, "time": now})
@@ -290,17 +299,18 @@ jobs:
               return f"[{clean(t['symbol'])}](https://dexscreener.com/solana/{t['pair']})"
 
           lines = ["# Paper trading results", "", "Pretend money only. Times are UTC.", "",
-                   f"**Total: {book['profit']:+.2f} EUR** | Trades closed: {book['trades']} | Won: {book['wins']}",
+                   f"**Normal: {book['profit']:+.2f} EUR** | Closed: {book['trades']} | Won: {book['wins']}", "",
+                   f"**Scalp: {scalp['profit']:+.2f} EUR** | Closed: {scalp['trades']} | Won: {scalp['wins']}",
                    "", "## Open trades", ""]
           if paper:
-              lines += ["| Coin | Bought | Entry price |", "|---|---|---|"]
-              lines += [f"| {chart(t)} | {when(t['time'])} | ${t['price']:.8f} |" for t in paper]
+              lines += ["| Test | Coin | Bought | Entry price |", "|---|---|---|---|"]
+              lines += [f"| {t.get('mode', 'normal').upper()} | {chart(t)} | {when(t['time'])} | ${t['price']:.8f} |" for t in paper]
           else:
               lines.append("None right now.")
           lines += ["", "## Closed trades", ""]
           if history:
-              lines += ["| Coin | Closed | Why | Price move | Result |", "|---|---|---|---|---|"]
-              lines += [f"| {chart(t)} | {when(t['time'])} | {t['why']} | {t['change'] * 100:+.0f}% | {t['result']:+.2f} EUR |"
+              lines += ["| Test | Coin | Closed | Why | Price move | Result |", "|---|---|---|---|---|---|"]
+              lines += [f"| {t.get('mode', 'NORMAL')} | {chart(t)} | {when(t['time'])} | {t['why']} | {t['change'] * 100:+.0f}% | {t['result']:+.2f} EUR |"
                         for t in reversed(history[-100:])]
           else:
               lines.append("None listed yet.")
@@ -327,8 +337,8 @@ jobs:
               print("results page failed, will retry:", e)
 
           json.dump({"watch": watch, "sent": sent[-3000:], "tracked": tracked,
-                     "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:]}, open("state.json", "w"))
+                     "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v5 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v6 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
