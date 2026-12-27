@@ -118,6 +118,16 @@ jobs:
                       coins[a] = p
 
           passed = []
+          checks = {
+              "low liquidity": lambda a, p: num(p, "liquidity", "usd") < MIN_LIQUIDITY,
+              "low volume": lambda a, p: num(p, "volume", "h24") < MIN_VOLUME_24H,
+              "too old": lambda a, p: (now - born.get(a, 0)) / 3600 > MAX_AGE_HOURS,
+              "few trades": lambda a, p: num(p.get("txns") or {}, "h1", "buys") < 30 or num(p.get("txns") or {}, "h1", "sells") < 10,
+              "falling": lambda a, p: num(p, "priceChange", "h1") <= -30,
+              "paid boost": lambda a, p: SKIP_PAID_BOOSTS and a in boosts,
+          }
+          for name, failed in checks.items():
+              print(f"{name}: {sum(failed(a, p) for a, p in coins.items())} of {len(coins)}")
           for a, p in coins.items():
               liq, vol = num(p, "liquidity", "usd"), num(p, "volume", "h24")
               buys, sells = num(p.get("txns") or {}, "h1", "buys"), num(p.get("txns") or {}, "h1", "sells")
