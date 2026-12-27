@@ -37,6 +37,11 @@ jobs:
           MAX_TOP_WALLET = 15      # percent
           MAX_TOP10 = 30           # percent
           CRASH_DROP = 0.4         # warn if liquidity falls 40%
+          # Entry signals
+          MIN_BUY_RATIO = 1.2      # buys per sell in the last hour
+          MAX_PUMP_1H = 100        # skip if already up more than this percent in 1h
+          MAX_PUMP_5M = 30         # skip sudden spikes
+          MIN_LIQ_TO_MCAP = 0.15   # pool size compared with market cap
           # Paper trading (pretend money only, no wallet is connected)
           STAKE = 10               # euros per pretend trade
           TAKE_PROFIT = 0.5        # sell at +50%
@@ -169,6 +174,12 @@ jobs:
               "few trades": lambda a, p: num(p.get("txns") or {}, "h1", "buys") < 30 or num(p.get("txns") or {}, "h1", "sells") < 10,
               "falling": lambda a, p: num(p, "priceChange", "h1") <= -30,
               "paid boost": lambda a, p: SKIP_PAID_BOOSTS and a in boosts,
+              "not enough buyers": lambda a, p: num(p.get("txns") or {}, "h1", "buys") < MIN_BUY_RATIO * num(p.get("txns") or {}, "h1", "sells"),
+              "5m not rising or spiking": lambda a, p: not 0 < num(p, "priceChange", "m5") <= MAX_PUMP_5M,
+              "1h not rising or already pumped": lambda a, p: not 0 < num(p, "priceChange", "h1") <= MAX_PUMP_1H,
+              "volume fading": lambda a, p: num(p, "volume", "m5") * 12 < num(p, "volume", "h1"),
+              "pool small for market cap": lambda a, p: num(p, "liquidity", "usd") < MIN_LIQ_TO_MCAP * float(p.get("marketCap") or 0),
+              "no website or socials": lambda a, p: not ((p.get("info") or {}).get("websites") or (p.get("info") or {}).get("socials")),
           }
           for name, failed in checks.items():
               print(f"{name}: {sum(failed(a, p) for a, p in coins.items())} of {len(coins)}")
@@ -179,7 +190,7 @@ jobs:
               if (liq >= MIN_LIQUIDITY and vol >= MIN_VOLUME_24H and age <= MAX_AGE_HOURS
                       and buys >= 30 and sells >= 10 and num(p, "priceChange", "h1") > -30
                       and float(p.get("priceUsd") or 0) > 0
-                      and not (SKIP_PAID_BOOSTS and a in boosts)):
+                      and not any(failed(a, p) for failed in checks.values())):
                   passed.append((vol, a, p, liq, age, buys, sells))
 
           # Safety check, busiest coins first
@@ -242,7 +253,11 @@ jobs:
                    f"- Liquidity ${liq:,.0f} (needs ${MIN_LIQUIDITY:,}+)\n"
                    f"- 24h volume ${vol:,.0f} (needs ${MIN_VOLUME_24H:,}+)\n"
                    f"- Age {age:.1f}h (max {MAX_AGE_HOURS}h)\n"
-                   f"- Last hour: {buys:.0f} buys, {sells:.0f} sells, price {num(p, 'priceChange', 'h1'):+.0f}%\n"
+                   f"- Buyers lead: {buys:.0f} buys vs {sells:.0f} sells in 1h\n"
+                   f"- Rising: {num(p, 'priceChange', 'm5'):+.0f}% in 5m, {num(p, 'priceChange', 'h1'):+.0f}% in 1h\n"
+                   f"- Volume holding: ${num(p, 'volume', 'm5'):,.0f} in 5m, ${num(p, 'volume', 'h1'):,.0f} in 1h\n"
+                   f"- Market cap ${float(p.get('marketCap') or 0):,.0f}\n"
+                   f"- Has a website or socials (not verified)\n"
                    f"- Top wallet {top1:.0f}% (max {MAX_TOP_WALLET}%), top 10 {top10:.0f}% (max {MAX_TOP10}%)\n"
                    f"- Holders {total or 'unknown'}\n"
                    f"- No mint or freeze power, no RugCheck danger flag\n"
@@ -259,6 +274,6 @@ jobs:
           json.dump({"watch": watch, "sent": sent[-3000:], "tracked": tracked,
                      "stats": stats, "boosts": boosts, "paper": paper, "book": book}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v4 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v5 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
