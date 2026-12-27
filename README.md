@@ -8,7 +8,10 @@ Pretend money only. Times are UTC.
 
 ## Open trades
 
-None right now.
+| Test | Coin | Bought | Entry price |
+|---|---|---|---|
+| NORMAL | [minecat](https://dexscreener.com/solana/DpmtdjDiGwiXHTUnrF3C7YrJqEUm5wvV21sUcfzcBBPA) | 27 Dec 20:10 | $0.00010080 |
+| SCALP | [minecat](https://dexscreener.com/solana/DpmtdjDiGwiXHTUnrF3C7YrJqEUm5wvV21sUcfzcBBPA) | 27 Dec 20:10 | $0.00010080 |
 
 ## Closed trades
 
