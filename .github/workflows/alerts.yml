@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "3-59/10 * * * *"
   workflow_dispatch:
+    inputs:
+      quiet:
+        description: "Skip the test message (used by the outside timer)"
+        required: false
+        default: "false"
 concurrency: alerts
 jobs:
   scan:
@@ -17,7 +22,7 @@ jobs:
         env:
           TOKEN: ${{ secrets.TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
-          TEST: ${{ github.event_name == 'workflow_dispatch' }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.quiet != 'true' }}
         run: |
           cat > bot.py <<'PY'
           import json, os, time, urllib.parse, urllib.request
