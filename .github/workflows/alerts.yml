@@ -154,7 +154,12 @@ jobs:
                   skip = {k for k, v in (report.get("knownAccounts") or {}).items()
                           if v.get("type") in ("AMM", "LOCKER")}
                   for m in report.get("markets") or []:
-                      skip.update(m.get(k) for k in ("pubkey", "liquidityAAccount", "liquidityBAccount"))
+                      for k in ("pubkey", "liquidityAAccount", "liquidityBAccount"):
+                          v = m.get(k)
+                          if isinstance(v, str):
+                              skip.add(v)
+                          elif isinstance(v, dict):
+                              skip.update(x for x in (v.get("pubkey"), v.get("owner")) if isinstance(x, str))
                   holders = report["topHolders"]
                   if not holders:
                       raise ValueError("no holder data")
