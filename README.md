@@ -2,7 +2,9 @@
 
 Pretend money only. Times are UTC.
 
-**Total: -3.72 EUR** | Trades closed: 1 | Won: 0
+**Normal: -3.72 EUR** | Closed: 1 | Won: 0
+
+**Scalp: +0.00 EUR** | Closed: 0 | Won: 0
 
 ## Open trades
 
