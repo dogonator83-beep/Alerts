@@ -8,6 +8,8 @@ Pretend money only. Times are UTC.
 
 **Trailing stop: +0.00 EUR** | Closed: 0 | Won: 0
 
+**Capital recovery: +0.00 EUR** | Closed: 0 | Won: 0
+
 ## Open trades
 
 None right now.
