@@ -52,6 +52,9 @@ jobs:
           QUOTE_USD = 1.10         # trade size used for Jupiter quotes
           FEES = 0.045             # about 0.95% per side plus low fixed fees on a tiny trade
           MAX_OPEN_COINS = 2       # no new pretend buys above this
+          RECOVER_AT = 1.0         # recovery test: sell half once the price is up 100%
+          RIDE_TRAIL, RIDE_MIN = 0.25, 120   # then trail the other half
+          EXTRA_SELL_FEE = 0.013   # cost of the second sell on a tiny trade
           DAILY_LOSS = 1.0         # euros lost by the scalp test in a day before pausing
           LOCK_HOURS = 12
           WATCH_SECONDS = 240      # how long each run keeps watching open trades
@@ -89,6 +92,7 @@ jobs:
           history = state.get("history", [])
           scalp = state.get("scalp", {"trades": 0, "wins": 0, "profit": 0.0})
           trail = state.get("trail", {"trades": 0, "wins": 0, "profit": 0.0})
+          recover = state.get("recover", {"trades": 0, "wins": 0, "profit": 0.0})
           winners = state.get("winners", {})      # wallet -> winning coins it held at entry
           sigstats = state.get("sigstats", {})    # signal -> yes/no -> scalp results
           risk = state.get("risk", {"day": "", "pnl": 0.0, "lock_until": 0})
@@ -109,20 +113,7 @@ jobs:
                       send(f"WARNING: {t['symbol']} liquidity fell from ${t['liq']:,.0f} "
                            f"to ${num(p, 'liquidity', 'usd'):,.0f}\nCA: {t['ca']}")
                       t["warned"] = True
-                  for label, due in (("1h", 1), ("24h", 24)):
-                      if hours >= due and label not in t:
-                          t[label] = True
-                          if not price:
-                              send(f"SCORE {label}: {t['symbol']} has no market data now")
-                          s = stats.setdefault(label, {"total": 0, "up": 0})
-                          s["total"] += 1
-                          s["up"] += price > t["price"]
-                          if price:
-                              change = (price / t["price"] - 1) * 100
-                              send(f"SCORE {label}: {t['symbol']} {change:+.0f}% since alert "
-                                   f"(checked after {hours:.1f}h)\n"
-                                   f"So far {s['up']} of {s['total']} were up after {label}")
-                  if "24h" not in t:
+                  if hours < 24:
                       keep.append(t)
               tracked = keep
           except Exception as e:
@@ -155,11 +146,28 @@ jobs:
                       change = price / t["price"] - 1 if price else -1.0
                       mode = t.get("mode", "normal")
                       tag = mode.upper()
-                      score = {"normal": book, "scalp": scalp, "trail": trail}[mode]
+                      score = {"normal": book, "scalp": scalp, "trail": trail, "recover": recover}[mode]
                       why = None
                       if not price:
                           if mins >= (SCALP_MIN if mode == "scalp" else MAX_HOLD_MIN):
                               why = "no market data, counted as total loss"
+                      elif mode == "recover" and not t.get("half"):
+                          if change >= RECOVER_AT:
+                              t["half"] = t["peak"] = price
+                              if t.get("tokens"):
+                                  t["got"] = quote(t["ca"], USDC, t["tokens"] // 2)
+                              send(f"RECOVERY PAPER SELL HALF {t['symbol']}: up {change * 100:+.0f}%, "
+                                   f"stake taken back, letting the rest ride")
+                          elif change <= -STOP_LOSS:
+                              why = "stop loss"
+                          elif mins >= MAX_HOLD_MIN:
+                              why = "time limit"
+                      elif mode == "recover":
+                          t["peak"] = max(t["peak"], price)
+                          if price <= t["peak"] * (1 - RIDE_TRAIL):
+                              why = "trailing stop"
+                          elif mins >= RIDE_MIN:
+                              why = "time limit"
                       elif mode == "trail":
                           t["peak"] = max(t.get("peak", t["price"]), price)
                           if price <= t["peak"] * (1 - TRAIL_DROP):
@@ -177,12 +185,17 @@ jobs:
                               why = "time limit"
                       if not why:
                           continue
-                      result = max(STAKE * (change - COSTS), -STAKE)
+                      half = t.get("half")
+                      extra = EXTRA_SELL_FEE if half else 0
+                      if half:
+                          change = 0.5 * (half / t["price"] - 1) + 0.5 * change
+                      result = max(STAKE * (change - COSTS - extra), -STAKE)
                       basis = "estimated"
-                      if price and t.get("tokens"):
-                          back = quote(t["ca"], USDC, t["tokens"])
+                      if price and t.get("tokens") and (not half or t.get("got")):
+                          back = quote(t["ca"], USDC, t["tokens"] - (t["tokens"] // 2 if half else 0))
                           if back is not None:
-                              result = max(STAKE * (back / (QUOTE_USD * 1e6) - 1 - FEES), -STAKE)
+                              back += t["got"] if half else 0
+                              result = max(STAKE * (back / (QUOTE_USD * 1e6) - 1 - FEES - extra), -STAKE)
                               basis = "Jupiter quote"
                       score["trades"] += 1
                       score["wins"] += result > 0
@@ -252,7 +265,6 @@ jobs:
               "low volume": lambda a, p: num(p, "volume", "h24") < MIN_VOLUME_24H,
               "too old": lambda a, p: (now - born.get(a, 0)) / 3600 > MAX_AGE_HOURS,
               "few trades": lambda a, p: num(p.get("txns") or {}, "h1", "buys") < 30 or num(p.get("txns") or {}, "h1", "sells") < 10,
-              "falling": lambda a, p: num(p, "priceChange", "h1") <= -30,
               "paid boost": lambda a, p: SKIP_PAID_BOOSTS and a in boosts,
               "not enough buyers": lambda a, p: num(p.get("txns") or {}, "h1", "buys") < MIN_BUY_RATIO * num(p.get("txns") or {}, "h1", "sells"),
               "5m falling hard or spiking": lambda a, p: not -5 <= num(p, "priceChange", "m5") <= MAX_PUMP_5M,
@@ -268,7 +280,7 @@ jobs:
               buys, sells = num(p.get("txns") or {}, "h1", "buys"), num(p.get("txns") or {}, "h1", "sells")
               age = (now - born.get(a, 0)) / 3600
               if (liq >= MIN_LIQUIDITY and vol >= MIN_VOLUME_24H and age <= MAX_AGE_HOURS
-                      and buys >= 30 and sells >= 10 and num(p, "priceChange", "h1") > -30
+                      and buys >= 30 and sells >= 10
                       and float(p.get("priceUsd") or 0) > 0
                       and not any(failed(a, p) for failed in checks.values())):
                   passed.append((vol, a, p, liq, age, buys, sells))
@@ -343,7 +355,6 @@ jobs:
                       time.sleep(0.5)
                   except Exception as e:
                       print("wallet check failed:", e)
-              made = report.get("creatorTokens")
               insiders = report.get("graphInsidersDetected")
               held = report.get("creatorBalance")
               signals = {
@@ -351,7 +362,6 @@ jobs:
                   "Fresh wallets among top 5": fresh >= 2 if checked >= 3 else None,
                   "Linked insider wallets": insiders > 0 if insiders is not None else None,
                   "Dev still holds": held > 0 if held is not None else None,
-                  "Dev launched coins before": len(made) > 0 if isinstance(made, list) else None,
               }
               words = {True: "yes", False: "no", None: "unknown"}
               send("Extra signals for " + p["baseToken"]["symbol"] + " (tracked, not proven):\n"
@@ -376,12 +386,14 @@ jobs:
                        f"- No mint or freeze power, no RugCheck danger flag\n"
                        f"Normal test sells at +{TAKE_PROFIT:.0%}, -{STOP_LOSS:.0%} or after {MAX_HOLD_MIN} min\n"
                        f"Scalp test sells at +{SCALP_TP:.0%}, -{SCALP_SL:.0%} or after {SCALP_MIN} min\n"
-                       f"Trailing test sells {TRAIL_DROP:.0%} below the peak or after {TRAIL_MIN} min")
+                       f"Trailing test sells {TRAIL_DROP:.0%} below the peak or after {TRAIL_MIN} min\n"
+                       f"Recovery test sells half at +{RECOVER_AT:.0%}, then trails the rest")
                   paper.append({"ca": a, "pair": p["pairAddress"], "symbol": p["baseToken"]["symbol"],
                                 "price": float(p["priceUsd"]), "time": now})
                   paper[-1].update(signals=signals, holders=owners[:20], tokens=quote(USDC, a, int(QUOTE_USD * 1000000)))
                   paper.append(dict(paper[-1], mode="scalp"))
                   paper.append(dict(paper[-2], mode="trail"))
+                  paper.append(dict(paper[-3], mode="recover"))
               sent.append(a)
               tracked.append({"ca": a, "pair": p["pairAddress"], "symbol": p["baseToken"]["symbol"],
                               "price": float(p["priceUsd"]), "liq": liq, "time": now})
@@ -416,7 +428,8 @@ jobs:
           lines = ["# Paper trading results", "", "Pretend money only. Times are UTC.", "",
                    f"**Normal: {book['profit']:+.2f} EUR** | Closed: {book['trades']} | Won: {book['wins']}", "",
                    f"**Scalp: {scalp['profit']:+.2f} EUR** | Closed: {scalp['trades']} | Won: {scalp['wins']}", "",
-                   f"**Trailing stop: {trail['profit']:+.2f} EUR** | Closed: {trail['trades']} | Won: {trail['wins']}",
+                   f"**Trailing stop: {trail['profit']:+.2f} EUR** | Closed: {trail['trades']} | Won: {trail['wins']}", "",
+                   f"**Capital recovery: {recover['profit']:+.2f} EUR** | Closed: {recover['trades']} | Won: {recover['wins']}",
                    "", "## Open trades", ""]
           if paper:
               lines += ["| Test | Coin | Bought | Entry price |", "|---|---|---|---|"]
@@ -459,9 +472,9 @@ jobs:
               print("results page failed, will retry:", e)
 
           json.dump({"watch": watch, "sent": sent[-3000:], "tracked": tracked,
-                     "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk, "beat": beat,
+                     "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk, "recover": recover, "beat": beat,
                      "winners": dict(list(winners.items())[-5000:]), "sigstats": sigstats, "trail": trail}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v11 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v12 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
