@@ -1,0 +1,24 @@
+name: probe
+on:
+  push:
+    branches: [probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat > p.py <<'PY'
+          import json, time, urllib.request
+          U = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+          T = "ASbipPUTvR3dF1NhFC6xZPAtDXyjMMKYvG8zA2b9BJUd"
+          def q(i, o, a):
+              r = urllib.request.Request(f"https://api.jup.ag/swap/v1/quote?inputMint={i}&outputMint={o}&amount={a}&slippageBps=600", headers={"User-Agent": "alerts"})
+              return json.load(urllib.request.urlopen(r, timeout=30))
+          try:
+              b = q(U, T, 7000000); print("BUY", b["outAmount"], b.get("priceImpactPct"))
+              time.sleep(2.5)
+              s = q(T, U, b["outAmount"]); print("SELL", int(s["outAmount"]) / 1e6)
+          except Exception as e:
+              print("FAIL", e)
+          PY
+          python3 p.py
