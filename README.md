@@ -6,6 +6,8 @@ Pretend money only. Times are UTC.
 
 **Scalp: +1.90 EUR** | Closed: 1 | Won: 1
 
+**Trailing stop: +0.00 EUR** | Closed: 0 | Won: 0
+
 ## Open trades
 
 None right now.
@@ -16,3 +18,10 @@ None right now.
 |---|---|---|---|---|---|
 | NORMAL | [minecat](https://dexscreener.com/solana/DpmtdjDiGwiXHTUnrF3C7YrJqEUm5wvV21sUcfzcBBPA) | 27 Dec 20:55 | stop loss | -33% | -2.31 EUR |
 | SCALP | [minecat](https://dexscreener.com/solana/DpmtdjDiGwiXHTUnrF3C7YrJqEUm5wvV21sUcfzcBBPA) | 27 Dec 20:15 | take profit | +37% | +1.90 EUR |
+
+## Do the extra signals help? (scalp trades)
+
+Average result per pretend trade. Ignore until both sides have 30 or more trades.
+
+| Signal | Yes | No |
+|---|---|---|
