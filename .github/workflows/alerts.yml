@@ -41,7 +41,7 @@ jobs:
           MAX_TOP10 = 30           # percent
           CRASH_DROP = 0.4         # warn if liquidity falls 40%
           # Entry signals
-          MIN_BUY_RATIO = 1.2      # buys per sell in the last hour
+          MIN_BUY_RATIO = 1.0      # buys per sell in the last hour
           MAX_PUMP_1H = 100        # skip if already up more than this percent in 1h
           MAX_PUMP_5M = 30         # skip sudden spikes
           MIN_LIQ_TO_MCAP = 0.15   # pool size compared with market cap
@@ -255,9 +255,9 @@ jobs:
               "falling": lambda a, p: num(p, "priceChange", "h1") <= -30,
               "paid boost": lambda a, p: SKIP_PAID_BOOSTS and a in boosts,
               "not enough buyers": lambda a, p: num(p.get("txns") or {}, "h1", "buys") < MIN_BUY_RATIO * num(p.get("txns") or {}, "h1", "sells"),
-              "5m not rising or spiking": lambda a, p: not 0 < num(p, "priceChange", "m5") <= MAX_PUMP_5M,
+              "5m falling hard or spiking": lambda a, p: not -5 <= num(p, "priceChange", "m5") <= MAX_PUMP_5M,
               "1h not rising or already pumped": lambda a, p: not 0 < num(p, "priceChange", "h1") <= MAX_PUMP_1H,
-              "volume fading": lambda a, p: num(p, "volume", "m5") * 12 < num(p, "volume", "h1"),
+              "volume fading": lambda a, p: num(p, "volume", "m5") * 12 < 0.5 * num(p, "volume", "h1"),
               "pool small for market cap": lambda a, p: num(p, "liquidity", "usd") < MIN_LIQ_TO_MCAP * float(p.get("marketCap") or 0),
               "no website or socials": lambda a, p: not ((p.get("info") or {}).get("websites") or (p.get("info") or {}).get("socials")),
           }
@@ -367,7 +367,7 @@ jobs:
                        f"- 24h volume ${vol:,.0f} (needs ${MIN_VOLUME_24H:,}+)\n"
                        f"- Age {age:.1f}h (max {MAX_AGE_HOURS}h)\n"
                        f"- Buyers lead: {buys:.0f} buys vs {sells:.0f} sells in 1h\n"
-                       f"- Rising: {num(p, 'priceChange', 'm5'):+.0f}% in 5m, {num(p, 'priceChange', 'h1'):+.0f}% in 1h\n"
+                       f"- Price: {num(p, 'priceChange', 'm5'):+.0f}% in 5m, {num(p, 'priceChange', 'h1'):+.0f}% in 1h\n"
                        f"- Volume holding: ${num(p, 'volume', 'm5'):,.0f} in 5m, ${num(p, 'volume', 'h1'):,.0f} in 1h\n"
                        f"- Market cap ${float(p.get('marketCap') or 0):,.0f}\n"
                        f"- Has a website or socials (not verified)\n"
@@ -395,6 +395,13 @@ jobs:
               time.sleep(CHECK_EVERY)
               now = time.time()
               check_paper()
+
+          # A short "still alive" message every few hours, so silence is not a mystery
+          if now - state.get("beat", 0) >= 3 * 3600:
+              send(f"Bot is running. Watching {len(watch)} coins, {len(passed)} pass the market filters right now.")
+              beat = now
+          else:
+              beat = state.get("beat", 0)
 
           # Results page, shown on the repository's front page
           def clean(name):
@@ -452,9 +459,9 @@ jobs:
               print("results page failed, will retry:", e)
 
           json.dump({"watch": watch, "sent": sent[-3000:], "tracked": tracked,
-                     "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk,
+                     "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk, "beat": beat,
                      "winners": dict(list(winners.items())[-5000:]), "sigstats": sigstats, "trail": trail}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v10 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v11 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
