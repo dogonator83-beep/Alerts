@@ -31,7 +31,11 @@ jobs:
           import base64, json, os, time, urllib.error, urllib.parse, urllib.request
 
           # Your filters
-          MIN_LIQUIDITY = 20000
+          MIN_LIQUIDITY = 40000
+          MIN_VOLUME_5M = 1000     # dollars traded in the last 5 minutes
+          MAX_ROUND_TRIP = 0.03    # most a buy-then-sell may lose on Jupiter
+          MIN_LP_LOCKED = 90       # percent of liquidity locked or burned
+          MAX_DEV_HOLD = 5         # percent of supply the creator may hold
           MIN_VOLUME_24H = 30000
           MAX_AGE_HOURS = 24
           MAX_ALERTS_PER_RUN = 5
@@ -272,6 +276,7 @@ jobs:
               "volume fading": lambda a, p: num(p, "volume", "m5") * 12 < 0.5 * num(p, "volume", "h1"),
               "pool small for market cap": lambda a, p: num(p, "liquidity", "usd") < MIN_LIQ_TO_MCAP * float(p.get("marketCap") or 0),
               "no website or socials": lambda a, p: not ((p.get("info") or {}).get("websites") or (p.get("info") or {}).get("socials")),
+              "quiet last 5m": lambda a, p: num(p, "volume", "m5") < MIN_VOLUME_5M,
           }
           for name, failed in checks.items():
               print(f"{name}: {sum(failed(a, p) for a, p in coins.items())} of {len(coins)}")
@@ -327,6 +332,22 @@ jobs:
               info = p.get("info") or {}
               links = "".join(f"{x.get('type') or 'website'}: {x.get('url')}\n"
                               for x in (info.get("websites") or []) + (info.get("socials") or []))
+              lp_locked = summary.get("lpLockedPct")
+              supply = float(token.get("supply") or 0)
+              dev_pct = float(report.get("creatorBalance") or 0) / supply * 100 if supply else None
+              if lp_locked is None or lp_locked < MIN_LP_LOCKED or dev_pct is None or dev_pct > MAX_DEV_HOLD:
+                  print("rejected for lock or dev holding:", a, lp_locked, dev_pct)
+                  continue
+              spend = int(QUOTE_USD * 1000000)
+              tokens = quote(USDC, a, spend)
+              back = quote(a, USDC, tokens) if tokens else None
+              if back is None:
+                  print("no jupiter round trip, will retry:", a)
+                  continue
+              round_trip = 1 - back / spend
+              if round_trip > MAX_ROUND_TRIP:
+                  print(f"rejected for round trip cost: {a} {round_trip:.1%}")
+                  continue
               warns = ", ".join(r["name"] for r in risks) or "none listed"
               lp = summary.get("lpLockedPct")
               lp = "unknown" if lp is None else f"{lp:.0f}%"
@@ -384,13 +405,14 @@ jobs:
                        f"- Top wallet {top1:.0f}% (max {MAX_TOP_WALLET}%), top 10 {top10:.0f}% (max {MAX_TOP10}%)\n"
                        f"- Holders {total or 'unknown'}\n"
                        f"- No mint or freeze power, no RugCheck danger flag\n"
+                       f"- Liquidity locked {lp_locked:.0f}%, dev holds {dev_pct:.1f}%, round trip cost {round_trip:.1%}\n"
                        f"Normal test sells at +{TAKE_PROFIT:.0%}, -{STOP_LOSS:.0%} or after {MAX_HOLD_MIN} min\n"
                        f"Scalp test sells at +{SCALP_TP:.0%}, -{SCALP_SL:.0%} or after {SCALP_MIN} min\n"
                        f"Trailing test sells {TRAIL_DROP:.0%} below the peak or after {TRAIL_MIN} min\n"
                        f"Recovery test sells half at +{RECOVER_AT:.0%}, then trails the rest")
                   paper.append({"ca": a, "pair": p["pairAddress"], "symbol": p["baseToken"]["symbol"],
                                 "price": float(p["priceUsd"]), "time": now})
-                  paper[-1].update(signals=signals, holders=owners[:20], tokens=quote(USDC, a, int(QUOTE_USD * 1000000)))
+                  paper[-1].update(signals=signals, holders=owners[:20], tokens=tokens)
                   paper.append(dict(paper[-1], mode="scalp"))
                   paper.append(dict(paper[-2], mode="trail"))
                   paper.append(dict(paper[-3], mode="recover"))
@@ -475,6 +497,6 @@ jobs:
                      "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk, "recover": recover, "beat": beat,
                      "winners": dict(list(winners.items())[-5000:]), "sigstats": sigstats, "trail": trail}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v12 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v13 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
