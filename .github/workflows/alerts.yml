@@ -46,11 +46,14 @@ jobs:
           MAX_PUMP_5M = 30         # skip sudden spikes
           MIN_LIQ_TO_MCAP = 0.15   # pool size compared with market cap
           # Paper trading (pretend money only, no wallet is connected)
-          STAKE = 6                # euros per pretend trade (about 7 dollars)
+          STAKE = 1                # euros per pretend trade (about 1.10 dollars)
           TRAIL_DROP, TRAIL_MIN = 0.15, 60   # trailing stop test: sell 15% below the peak
           SMART_WALLETS = []       # optional: wallet addresses you trust, in quotes
-          QUOTE_USD = 7            # trade size used for Jupiter quotes
-          FEES = 0.02              # platform and network fees on top of a Jupiter quote
+          QUOTE_USD = 1.10         # trade size used for Jupiter quotes
+          FEES = 0.045             # about 0.95% per side plus low fixed fees on a tiny trade
+          MAX_OPEN_COINS = 2       # no new pretend buys above this
+          DAILY_LOSS = 1.0         # euros lost by the scalp test in a day before pausing
+          LOCK_HOURS = 12
           WATCH_SECONDS = 240      # how long each run keeps watching open trades
           CHECK_EVERY = 10         # seconds between price checks
           TAKE_PROFIT = 0.5        # sell at +50%
@@ -88,6 +91,7 @@ jobs:
           trail = state.get("trail", {"trades": 0, "wins": 0, "profit": 0.0})
           winners = state.get("winners", {})      # wallet -> winning coins it held at entry
           sigstats = state.get("sigstats", {})    # signal -> yes/no -> scalp results
+          risk = state.get("risk", {"day": "", "pnl": 0.0, "lock_until": 0})
 
           # Scorecard and crash warnings for coins already sent
           try:
@@ -183,6 +187,14 @@ jobs:
                       score["trades"] += 1
                       score["wins"] += result > 0
                       score["profit"] += result
+                      if mode == "scalp":
+                          today = time.strftime("%Y-%m-%d", time.gmtime(now))
+                          if risk["day"] != today:
+                              risk.update(day=today, pnl=0.0)
+                          risk["pnl"] += result
+                          if risk["pnl"] <= -DAILY_LOSS:
+                              risk.update(pnl=0.0, lock_until=now + LOCK_HOURS * 3600)
+                              send(f"Daily loss limit hit. No new pretend buys for {LOCK_HOURS} hours.")
                       if result > 0:
                           for w in t.get("holders", []):
                               coins_won = winners.setdefault(w, [])
@@ -344,27 +356,32 @@ jobs:
               words = {True: "yes", False: "no", None: "unknown"}
               send("Extra signals for " + p["baseToken"]["symbol"] + " (tracked, not proven):\n"
                    + "\n".join(f"- {k}: {words[v]}" for k, v in signals.items()))
-              send(f"PAPER BUY {p['baseToken']['symbol']}: {STAKE} EUR (pretend)\n"
-                   f"Why it joined:\n"
-                   f"- Liquidity ${liq:,.0f} (needs ${MIN_LIQUIDITY:,}+)\n"
-                   f"- 24h volume ${vol:,.0f} (needs ${MIN_VOLUME_24H:,}+)\n"
-                   f"- Age {age:.1f}h (max {MAX_AGE_HOURS}h)\n"
-                   f"- Buyers lead: {buys:.0f} buys vs {sells:.0f} sells in 1h\n"
-                   f"- Rising: {num(p, 'priceChange', 'm5'):+.0f}% in 5m, {num(p, 'priceChange', 'h1'):+.0f}% in 1h\n"
-                   f"- Volume holding: ${num(p, 'volume', 'm5'):,.0f} in 5m, ${num(p, 'volume', 'h1'):,.0f} in 1h\n"
-                   f"- Market cap ${float(p.get('marketCap') or 0):,.0f}\n"
-                   f"- Has a website or socials (not verified)\n"
-                   f"- Top wallet {top1:.0f}% (max {MAX_TOP_WALLET}%), top 10 {top10:.0f}% (max {MAX_TOP10}%)\n"
-                   f"- Holders {total or 'unknown'}\n"
-                   f"- No mint or freeze power, no RugCheck danger flag\n"
-                   f"Normal test sells at +{TAKE_PROFIT:.0%}, -{STOP_LOSS:.0%} or after {MAX_HOLD_MIN} min\n"
-                   f"Scalp test sells at +{SCALP_TP:.0%}, -{SCALP_SL:.0%} or after {SCALP_MIN} min\n"
-                   f"Trailing test sells {TRAIL_DROP:.0%} below the peak or after {TRAIL_MIN} min")
-              paper.append({"ca": a, "pair": p["pairAddress"], "symbol": p["baseToken"]["symbol"],
-                            "price": float(p["priceUsd"]), "time": now})
-              paper[-1].update(signals=signals, holders=owners[:20], tokens=quote(USDC, a, QUOTE_USD * 1000000))
-              paper.append(dict(paper[-1], mode="scalp"))
-              paper.append(dict(paper[-2], mode="trail"))
+              if now < risk["lock_until"]:
+                  send("No pretend trade: paused after the daily loss limit.")
+              elif len({t["ca"] for t in paper}) >= MAX_OPEN_COINS:
+                  send(f"No pretend trade: already {MAX_OPEN_COINS} coins open.")
+              else:
+                  send(f"PAPER BUY {p['baseToken']['symbol']}: {STAKE} EUR (pretend)\n"
+                       f"Why it joined:\n"
+                       f"- Liquidity ${liq:,.0f} (needs ${MIN_LIQUIDITY:,}+)\n"
+                       f"- 24h volume ${vol:,.0f} (needs ${MIN_VOLUME_24H:,}+)\n"
+                       f"- Age {age:.1f}h (max {MAX_AGE_HOURS}h)\n"
+                       f"- Buyers lead: {buys:.0f} buys vs {sells:.0f} sells in 1h\n"
+                       f"- Rising: {num(p, 'priceChange', 'm5'):+.0f}% in 5m, {num(p, 'priceChange', 'h1'):+.0f}% in 1h\n"
+                       f"- Volume holding: ${num(p, 'volume', 'm5'):,.0f} in 5m, ${num(p, 'volume', 'h1'):,.0f} in 1h\n"
+                       f"- Market cap ${float(p.get('marketCap') or 0):,.0f}\n"
+                       f"- Has a website or socials (not verified)\n"
+                       f"- Top wallet {top1:.0f}% (max {MAX_TOP_WALLET}%), top 10 {top10:.0f}% (max {MAX_TOP10}%)\n"
+                       f"- Holders {total or 'unknown'}\n"
+                       f"- No mint or freeze power, no RugCheck danger flag\n"
+                       f"Normal test sells at +{TAKE_PROFIT:.0%}, -{STOP_LOSS:.0%} or after {MAX_HOLD_MIN} min\n"
+                       f"Scalp test sells at +{SCALP_TP:.0%}, -{SCALP_SL:.0%} or after {SCALP_MIN} min\n"
+                       f"Trailing test sells {TRAIL_DROP:.0%} below the peak or after {TRAIL_MIN} min")
+                  paper.append({"ca": a, "pair": p["pairAddress"], "symbol": p["baseToken"]["symbol"],
+                                "price": float(p["priceUsd"]), "time": now})
+                  paper[-1].update(signals=signals, holders=owners[:20], tokens=quote(USDC, a, int(QUOTE_USD * 1000000)))
+                  paper.append(dict(paper[-1], mode="scalp"))
+                  paper.append(dict(paper[-2], mode="trail"))
               sent.append(a)
               tracked.append({"ca": a, "pair": p["pairAddress"], "symbol": p["baseToken"]["symbol"],
                               "price": float(p["priceUsd"]), "liq": liq, "time": now})
@@ -435,9 +452,9 @@ jobs:
               print("results page failed, will retry:", e)
 
           json.dump({"watch": watch, "sent": sent[-3000:], "tracked": tracked,
-                     "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp,
+                     "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk,
                      "winners": dict(list(winners.items())[-5000:]), "sigstats": sigstats, "trail": trail}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v9 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v10 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
