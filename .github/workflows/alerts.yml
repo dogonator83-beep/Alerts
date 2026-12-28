@@ -53,7 +53,7 @@ jobs:
           STOP_LOSS = 0.3          # sell at -30%
           MAX_HOLD_MIN = 60        # sell after 1 hour
           COSTS = 0.05             # assumed fees and slippage, buy plus sell
-          SCALP_TP, SCALP_SL, SCALP_MIN = 0.15, 0.10, 15   # quick test on the same coins
+          SCALP_TP, SCALP_SL, SCALP_MIN = 0.30, 0.15, 15   # quick test on the same coins
 
           DEX = "https://api.dexscreener.com"
           RUG = "https://api.rugcheck.xyz/v1/tokens/"
