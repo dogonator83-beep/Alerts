@@ -10,6 +10,13 @@ Pretend money only. Times are UTC.
 
 **Capital recovery: +0.00 EUR** | Closed: 0 | Won: 0
 
+## Weekly profit and loss
+
+| Week starting | Test | Trades | Won | Result |
+|---|---|---|---|---|
+| 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
+| 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
+
 ## Open trades
 
 None right now.
