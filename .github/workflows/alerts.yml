@@ -38,10 +38,14 @@ jobs:
           MIN_LP_LOCKED = 90       # percent of liquidity locked or burned
           MAX_DEV_HOLD = 5         # percent of supply the creator may hold
           MAX_SHARED = 3           # reject if this many new wallets share a funder or block
+          MIN_SIGNALS = 2          # X/Telegram, boost, takeover, smart wallet, pullback
+          SPIKE_5M = 10            # up this much in 5m: wait for a pullback instead
+          DIP_MIN, DIP_MAX = 0.15, 0.25
+          DIP_WAIT_MIN = 30
           MIN_VOLUME_24H = 30000
           MAX_AGE_HOURS = 24
           MAX_ALERTS_PER_RUN = 5
-          SKIP_PAID_BOOSTS = True
+          SKIP_PAID_BOOSTS = False
           MIN_HOLDERS = 200
           MAX_TOP_WALLET = 15      # percent
           MAX_TOP10 = 30           # percent
@@ -103,6 +107,8 @@ jobs:
           sigstats = state.get("sigstats", {})    # signal -> yes/no -> scalp results
           risk = state.get("risk", {"day": "", "pnl": 0.0, "lock_until": 0})
           bundled = state.get("bundled", [])
+          waiting = state.get("waiting", {})     # coins waiting for a pullback
+          ctos = state.get("ctos", {})           # community takeovers
 
           # Scorecard and crash warnings for coins already sent
           try:
@@ -280,6 +286,14 @@ jobs:
                               boosts[t["tokenAddress"]] = now
               except Exception as e:
                   print("source failed:", path, e)
+          try:
+              for t in get(DEX + "/community-takeovers/latest/v1"):
+                  if t["chainId"] == "solana":
+                      watch.setdefault(t["tokenAddress"], now)
+                      ctos[t["tokenAddress"]] = now
+          except Exception as e:
+              print("source failed: takeovers", e)
+          ctos = {a: s for a, s in ctos.items() if now - s < 86400}
           boosts = {a: s for a, s in boosts.items() if now - s < 86400}
           watch = {a: s for a, s in watch.items() if now - s < 86400 and a not in sent}
 
@@ -296,6 +310,9 @@ jobs:
                   if a not in coins or num(p, "liquidity", "usd") > num(coins[a], "liquidity", "usd"):
                       coins[a] = p
 
+          def has_social(p):
+              return any(x.get("type") in ("twitter", "telegram") for x in (p.get("info") or {}).get("socials") or [])
+
           passed = []
           checks = {
               "low liquidity": lambda a, p: num(p, "liquidity", "usd") < MIN_LIQUIDITY,
@@ -308,24 +325,43 @@ jobs:
               "1h not rising or already pumped": lambda a, p: not 0 < num(p, "priceChange", "h1") <= MAX_PUMP_1H,
               "volume fading": lambda a, p: num(p, "volume", "m5") * 12 < 0.5 * num(p, "volume", "h1"),
               "pool small for market cap": lambda a, p: num(p, "liquidity", "usd") < MIN_LIQ_TO_MCAP * float(p.get("marketCap") or 0),
-              "no website or socials": lambda a, p: not ((p.get("info") or {}).get("websites") or (p.get("info") or {}).get("socials")),
+              "no X or Telegram": lambda a, p: not has_social(p),
               "quiet last 5m": lambda a, p: num(p, "volume", "m5") < MIN_VOLUME_5M,
           }
           for name, failed in checks.items():
               print(f"{name}: {sum(failed(a, p) for a, p in coins.items())} of {len(coins)}")
+          MOMENTUM = {"5m falling hard or spiking", "1h not rising or already pumped", "volume fading"}
+          waiting = {a: w for a, w in waiting.items() if now - w["time"] < DIP_WAIT_MIN * 60}
           for a, p in coins.items():
               liq, vol = num(p, "liquidity", "usd"), num(p, "volume", "h24")
               buys, sells = num(p.get("txns") or {}, "h1", "buys"), num(p.get("txns") or {}, "h1", "sells")
               age = (now - born.get(a, 0)) / 3600
-              if (liq >= MIN_LIQUIDITY and vol >= MIN_VOLUME_24H and age <= MAX_AGE_HOURS
-                      and buys >= 30 and sells >= 10
-                      and float(p.get("priceUsd") or 0) > 0
-                      and not any(failed(a, p) for failed in checks.values())):
-                  passed.append((vol, a, p, liq, age, buys, sells))
+              price = float(p.get("priceUsd") or 0)
+              base = (liq >= MIN_LIQUIDITY and vol >= MIN_VOLUME_24H and age <= MAX_AGE_HOURS
+                      and buys >= 30 and sells >= 10 and price > 0
+                      and not any(failed(a, p) for name, failed in checks.items() if name not in MOMENTUM))
+              pulled = False
+              if a in waiting:
+                  w = waiting[a]
+                  w["peak"] = max(w["peak"], price)
+                  drop = 1 - price / w["peak"]
+                  steady = num(p.get("txns") or {}, "m5", "buys") >= num(p.get("txns") or {}, "m5", "sells")
+                  if drop > DIP_MAX:
+                      del waiting[a]
+                      continue
+                  if not (base and drop >= DIP_MIN and steady):
+                      continue
+                  pulled = True
+              elif base and num(p, "priceChange", "m5") >= SPIKE_5M:
+                  waiting[a] = {"peak": price, "time": now}
+                  continue
+              elif not (base and not any(checks[name](a, p) for name in MOMENTUM)):
+                  continue
+              passed.append((vol, a, p, liq, age, buys, sells, pulled))
 
           # Safety check, busiest coins first
           count = 0
-          for vol, a, p, liq, age, buys, sells in sorted(passed, key=lambda x: x[0], reverse=True):
+          for vol, a, p, liq, age, buys, sells, pulled in sorted(passed, key=lambda x: x[0], reverse=True):
               if count >= MAX_ALERTS_PER_RUN:
                   break
               try:
@@ -387,6 +423,15 @@ jobs:
                       bundled.append(a)
                       continue
                   bundle_note = "none found in the top 15 holders"
+              known = set(SMART_WALLETS) | {w for w, won in winners.items() if len([c for c in won if c != a]) >= 2}
+              aligned = [name for name, on in (
+                  ("X or Telegram link", has_social(p)), ("DEX boost", a in boosts),
+                  ("community takeover", a in ctos), ("pullback entry", pulled),
+                  ("smart wallet", any(h.get("owner") in known and h.get("owner") not in skip for h in holders)),
+              ) if on]
+              if len(aligned) < MIN_SIGNALS:
+                  print("rejected, not enough signals:", a, aligned)
+                  continue
               spend = int(QUOTE_USD * 1000000)
               tokens = quote(USDC, a, spend)
               back = quote(a, USDC, tokens) if tokens else None
@@ -431,6 +476,9 @@ jobs:
                   "Smart wallet holds it": any(w in smart for w in owners) if smart else None,
                   "Fresh wallets among top 5": fresh >= 2 if checked >= 3 else None,
                   "Linked insider wallets": insiders > 0 if insiders is not None else None,
+                      "Pullback entry": pulled,
+                      "Paid boost": a in boosts,
+                      "Community takeover": a in ctos,
                   "Dev still holds": held > 0 if held is not None else None,
               }
               words = {True: "yes", False: "no", None: "unknown"}
@@ -454,6 +502,7 @@ jobs:
                        f"- Top wallet {top1:.0f}% (max {MAX_TOP_WALLET}%), top 10 {top10:.0f}% (max {MAX_TOP10}%)\n"
                        f"- Holders {total or 'unknown'}\n"
                        f"- No mint or freeze power, no RugCheck danger flag\n"
+                       f"- Signals aligned: {', '.join(aligned)}\n"
                        f"- Bundles: {bundle_note}\n"
                        f"- Liquidity locked {lp_locked:.0f}%, dev holds {dev_pct:.1f}%, round trip cost {round_trip:.1%}\n"
                        f"Normal test sells at +{TAKE_PROFIT:.0%}, -{STOP_LOSS:.0%} or after {MAX_HOLD_MIN} min\n"
@@ -470,6 +519,7 @@ jobs:
               tracked.append({"ca": a, "pair": p["pairAddress"], "symbol": p["baseToken"]["symbol"],
                               "price": float(p["priceUsd"]), "liq": liq, "time": now})
               watch.pop(a, None)
+              waiting.pop(a, None)
               count += 1
 
           print(f"watching {len(watch)}, passed market filters {len(passed)}, alerts sent {count}")
@@ -544,9 +594,9 @@ jobs:
               print("results page failed, will retry:", e)
 
           json.dump({"watch": watch, "sent": sent[-3000:], "tracked": tracked,
-                     "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk, "bundled": bundled[-2000:], "recover": recover, "beat": beat,
+                     "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk, "waiting": waiting, "ctos": ctos, "bundled": bundled[-2000:], "recover": recover, "beat": beat,
                      "winners": dict(list(winners.items())[-5000:]), "sigstats": sigstats, "trail": trail}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v14 is working. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v15 is working. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
