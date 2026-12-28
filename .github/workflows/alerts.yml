@@ -47,6 +47,8 @@ jobs:
           MIN_LIQ_TO_MCAP = 0.15   # pool size compared with market cap
           # Paper trading (pretend money only, no wallet is connected)
           STAKE = 6                # euros per pretend trade (about 7 dollars)
+          WATCH_SECONDS = 240      # how long each run keeps watching open trades
+          CHECK_EVERY = 10         # seconds between price checks
           TAKE_PROFIT = 0.5        # sell at +50%
           STOP_LOSS = 0.3          # sell at -30%
           MAX_HOLD_MIN = 60        # sell after 1 hour
@@ -116,44 +118,47 @@ jobs:
               print("scorecard failed, will retry:", e)
 
           # Close pretend trades that hit an exit rule
-          try:
-              pools = {}
-              for i in range(0, len(paper), 30):
-                  ids = ",".join(t["ca"] for t in paper[i:i+30])
-                  for p in get(DEX + "/tokens/v1/solana/" + ids):
-                      pools[p["pairAddress"]] = p
-              for t in list(paper):
-                  price = float((pools.get(t["pair"]) or {}).get("priceUsd") or 0)
-                  mins = (now - t["time"]) / 60
-                  change = price / t["price"] - 1 if price else -1.0
-                  quick = t.get("mode") == "scalp"
-                  tp, sl, hold = ((SCALP_TP, SCALP_SL, SCALP_MIN) if quick
-                                  else (TAKE_PROFIT, STOP_LOSS, MAX_HOLD_MIN))
-                  score = scalp if quick else book
-                  tag = "SCALP" if quick else "NORMAL"
-                  if price and change >= tp:
-                      why = "take profit"
-                  elif price and change <= -sl:
-                      why = "stop loss"
-                  elif mins >= hold:
-                      why = "time limit" if price else "no market data, counted as total loss"
-                  else:
-                      continue
-                  result = max(STAKE * (change - COSTS), -STAKE)
-                  score["trades"] += 1
-                  score["wins"] += result > 0
-                  score["profit"] += result
-                  title = {"take profit": "✅ TAKE PROFIT HIT", "stop loss": "🛑 STOP LOSS HIT",
-                           "time limit": "⏱ TIME LIMIT"}.get(why, "⚠️ NO DATA")
-                  history.append({"mode": tag, "symbol": t["symbol"], "pair": t["pair"], "why": why, "time": now,
-                                  "change": change, "result": result})
-                  send(f"{title}: {tag} PAPER SELL {t['symbol']} ({why})\n"
-                       f"Price {change * 100:+.0f}% after {mins:.0f} min\n"
-                       f"Result after costs: {result:+.2f} EUR (pretend)\n"
-                       f"{tag} total: {score['profit']:+.2f} EUR, {score['wins']} of {score['trades']} trades won")
-                  paper.remove(t)
-          except Exception as e:
-              print("paper trading failed, will retry:", e)
+          def check_paper():
+              try:
+                  pools = {}
+                  for i in range(0, len(paper), 30):
+                      ids = ",".join(t["ca"] for t in paper[i:i+30])
+                      for p in get(DEX + "/tokens/v1/solana/" + ids):
+                          pools[p["pairAddress"]] = p
+                  for t in list(paper):
+                      price = float((pools.get(t["pair"]) or {}).get("priceUsd") or 0)
+                      mins = (now - t["time"]) / 60
+                      change = price / t["price"] - 1 if price else -1.0
+                      quick = t.get("mode") == "scalp"
+                      tp, sl, hold = ((SCALP_TP, SCALP_SL, SCALP_MIN) if quick
+                                      else (TAKE_PROFIT, STOP_LOSS, MAX_HOLD_MIN))
+                      score = scalp if quick else book
+                      tag = "SCALP" if quick else "NORMAL"
+                      if price and change >= tp:
+                          why = "take profit"
+                      elif price and change <= -sl:
+                          why = "stop loss"
+                      elif mins >= hold:
+                          why = "time limit" if price else "no market data, counted as total loss"
+                      else:
+                          continue
+                      result = max(STAKE * (change - COSTS), -STAKE)
+                      score["trades"] += 1
+                      score["wins"] += result > 0
+                      score["profit"] += result
+                      title = {"take profit": "✅ TAKE PROFIT HIT", "stop loss": "🛑 STOP LOSS HIT",
+                               "time limit": "⏱ TIME LIMIT"}.get(why, "⚠️ NO DATA")
+                      history.append({"mode": tag, "symbol": t["symbol"], "pair": t["pair"], "why": why, "time": now,
+                                      "change": change, "result": result})
+                      send(f"{title}: {tag} PAPER SELL {t['symbol']} ({why})\n"
+                           f"Price {change * 100:+.0f}% after {mins:.0f} min\n"
+                           f"Result after costs: {result:+.2f} EUR (pretend)\n"
+                           f"{tag} total: {score['profit']:+.2f} EUR, {score['wins']} of {score['trades']} trades won")
+                      paper.remove(t)
+              except Exception as e:
+                  print("paper trading failed, will retry:", e)
+
+          check_paper()
 
           # Collect coins, and keep watching them for a day
           for path in ("/token-profiles/latest/v1", "/token-boosts/latest/v1"):
@@ -288,6 +293,13 @@ jobs:
               count += 1
 
           print(f"watching {len(watch)}, passed market filters {len(passed)}, alerts sent {count}")
+          # Watch open trades closely so take profit and stop loss sell fast
+          stop_at = time.time() + WATCH_SECONDS
+          while paper and time.time() < stop_at:
+              time.sleep(CHECK_EVERY)
+              now = time.time()
+              check_paper()
+
           # Results page, shown on the repository's front page
           def clean(name):
               return "".join(c for c in name if c.isalnum() or c in "$_-")[:15] or "?"
@@ -339,6 +351,6 @@ jobs:
           json.dump({"watch": watch, "sent": sent[-3000:], "tracked": tracked,
                      "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v6 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v7 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
