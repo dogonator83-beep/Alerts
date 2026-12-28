@@ -101,6 +101,16 @@ jobs:
           paper = state.get("paper", [])
           book = state.get("book", {"trades": 0, "wins": 0, "profit": 0.0})
           history = state.get("history", [])
+          weekly = state.get("weekly")
+          if weekly is None:          # first run: fill in from the trades already logged
+              weekly = {}
+              for t in history:
+                  day = time.gmtime(t["time"])
+                  monday = time.strftime("%Y-%m-%d", time.gmtime(t["time"] - day.tm_wday * 86400))
+                  row = weekly.setdefault(monday, {}).setdefault(t.get("mode", "NORMAL"), {"trades": 0, "wins": 0, "profit": 0.0})
+                  row["trades"] += 1
+                  row["wins"] += t["result"] > 0
+                  row["profit"] += t["result"]
           scalp = state.get("scalp", {"trades": 0, "wins": 0, "profit": 0.0})
           trail = state.get("trail", {"trades": 0, "wins": 0, "profit": 0.0})
           recover = state.get("recover", {"trades": 0, "wins": 0, "profit": 0.0})
@@ -175,6 +185,15 @@ jobs:
                   if buys and len(buys) < 100:
                       slots[buys[-1]["slot"]] = slots.get(buys[-1]["slot"], 0) + 1
               return max(funders.values(), default=0), max(slots.values(), default=0)
+
+          # Weekly profit and loss, keyed by the Monday of each week (UTC)
+          def add_week(weeks, tag, when_ts, result):
+              day = time.gmtime(when_ts)
+              monday = time.strftime("%Y-%m-%d", time.gmtime(when_ts - day.tm_wday * 86400))
+              row = weeks.setdefault(monday, {}).setdefault(tag, {"trades": 0, "wins": 0, "profit": 0.0})
+              row["trades"] += 1
+              row["wins"] += result > 0
+              row["profit"] += result
 
           # Close pretend trades that hit an exit rule
           def check_paper():
@@ -276,6 +295,7 @@ jobs:
                                "time limit": "⏱ TIME LIMIT", "trailing stop": "📉 TRAILING STOP HIT"}.get(why, "⚠️ NO DATA")
                       history.append({"mode": tag, "symbol": t["symbol"], "pair": t["pair"], "why": why, "time": now,
                                       "change": change, "result": result})
+                      add_week(weekly, tag, now, result)
                       send(f"{title}: {tag} PAPER SELL {t['symbol']} ({why})\n"
                            f"Price {change * 100:+.0f}% after {mins:.0f} min\n"
                            f"Result after costs: {result:+.2f} EUR (pretend, {basis})\n"
@@ -562,7 +582,13 @@ jobs:
                    f"**Scalp: {scalp['profit']:+.2f} EUR** | Closed: {scalp['trades']} | Won: {scalp['wins']}", "",
                    f"**Trailing stop: {trail['profit']:+.2f} EUR** | Closed: {trail['trades']} | Won: {trail['wins']}", "",
                    f"**Capital recovery: {recover['profit']:+.2f} EUR** | Closed: {recover['trades']} | Won: {recover['wins']}",
-                   "", "## Open trades", ""]
+                   "", "## Weekly profit and loss", "",
+                   "| Week starting | Test | Trades | Won | Result |", "|---|---|---|---|---|"]
+          names = {"NORMAL": "Normal", "SCALP": "Scalp", "TRAIL": "Trailing stop", "RECOVER": "Capital recovery"}
+          for monday in sorted(weekly, reverse=True):
+              for tag, row in weekly[monday].items():
+                  lines.append(f"| {monday} | {names.get(tag, tag)} | {row['trades']} | {row['wins']} | {row['profit']:+.2f} EUR |")
+          lines += ["", "## Open trades", ""]
           if paper:
               lines += ["| Test | Coin | Bought | Entry price |", "|---|---|---|---|"]
               lines += [f"| {t.get('mode', 'normal').upper()} | {chart(t)} | {when(t['time'])} | ${t['price']:.8f} |" for t in paper]
@@ -604,9 +630,9 @@ jobs:
               print("results page failed, will retry:", e)
 
           json.dump({"watch": watch, "sent": sent[-3000:], "tracked": tracked,
-                     "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk, "waiting": waiting, "ctos": ctos, "bundled": bundled[-2000:], "recover": recover, "beat": beat,
+                     "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk, "weekly": weekly, "waiting": waiting, "ctos": ctos, "bundled": bundled[-2000:], "recover": recover, "beat": beat,
                      "winners": dict(list(winners.items())[-5000:]), "sigstats": sigstats, "trail": trail}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v16 is working. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v17 is working. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
