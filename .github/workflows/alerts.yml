@@ -49,6 +49,8 @@ jobs:
           STAKE = 6                # euros per pretend trade (about 7 dollars)
           TRAIL_DROP, TRAIL_MIN = 0.15, 60   # trailing stop test: sell 15% below the peak
           SMART_WALLETS = []       # optional: wallet addresses you trust, in quotes
+          QUOTE_USD = 7            # trade size used for Jupiter quotes
+          FEES = 0.02              # platform and network fees on top of a Jupiter quote
           WATCH_SECONDS = 240      # how long each run keeps watching open trades
           CHECK_EVERY = 10         # seconds between price checks
           TAKE_PROFIT = 0.5        # sell at +50%
@@ -122,6 +124,19 @@ jobs:
           except Exception as e:
               print("scorecard failed, will retry:", e)
 
+          # Jupiter price quotes: read only, no wallet, nothing is traded
+          USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+
+          def quote(sell, buy_mint, amount):
+              try:
+                  time.sleep(2.1)   # keyless limit
+                  q = get(f"https://api.jup.ag/swap/v1/quote?inputMint={sell}&outputMint={buy_mint}"
+                          f"&amount={amount}&slippageBps=600")
+                  return int(q["outAmount"])
+              except Exception as e:
+                  print("jupiter quote failed:", e)
+                  return None
+
           # Close pretend trades that hit an exit rule
           def check_paper():
               try:
@@ -159,6 +174,12 @@ jobs:
                       if not why:
                           continue
                       result = max(STAKE * (change - COSTS), -STAKE)
+                      basis = "estimated"
+                      if price and t.get("tokens"):
+                          back = quote(t["ca"], USDC, t["tokens"])
+                          if back is not None:
+                              result = max(STAKE * (back / (QUOTE_USD * 1e6) - 1 - FEES), -STAKE)
+                              basis = "Jupiter quote"
                       score["trades"] += 1
                       score["wins"] += result > 0
                       score["profit"] += result
@@ -179,7 +200,7 @@ jobs:
                                       "change": change, "result": result})
                       send(f"{title}: {tag} PAPER SELL {t['symbol']} ({why})\n"
                            f"Price {change * 100:+.0f}% after {mins:.0f} min\n"
-                           f"Result after costs: {result:+.2f} EUR (pretend)\n"
+                           f"Result after costs: {result:+.2f} EUR (pretend, {basis})\n"
                            f"{tag} total: {score['profit']:+.2f} EUR, {score['wins']} of {score['trades']} trades won")
                       paper.remove(t)
               except Exception as e:
@@ -341,7 +362,7 @@ jobs:
                    f"Trailing test sells {TRAIL_DROP:.0%} below the peak or after {TRAIL_MIN} min")
               paper.append({"ca": a, "pair": p["pairAddress"], "symbol": p["baseToken"]["symbol"],
                             "price": float(p["priceUsd"]), "time": now})
-              paper[-1].update(signals=signals, holders=owners[:20])
+              paper[-1].update(signals=signals, holders=owners[:20], tokens=quote(USDC, a, QUOTE_USD * 1000000))
               paper.append(dict(paper[-1], mode="scalp"))
               paper.append(dict(paper[-2], mode="trail"))
               sent.append(a)
@@ -417,6 +438,6 @@ jobs:
                      "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp,
                      "winners": dict(list(winners.items())[-5000:]), "sigstats": sigstats, "trail": trail}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v8 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v9 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
