@@ -65,6 +65,7 @@ jobs:
           RECOVER_AT = 1.0         # recovery test: sell half once the price is up 100%
           RIDE_TRAIL, RIDE_MIN = 0.25, 120   # then trail the other half
           EXTRA_SELL_FEE = 0.013   # cost of the second sell on a tiny trade
+          RECOVER_SL = 0.25        # hard stop for the recovery test
           DAILY_LOSS = 1.0         # euros lost by the scalp test in a day before pausing
           LOCK_HOURS = 12
           WATCH_SECONDS = 240      # how long each run keeps watching open trades
@@ -191,23 +192,32 @@ jobs:
                       tag = mode.upper()
                       score = {"normal": book, "scalp": scalp, "trail": trail, "recover": recover}[mode]
                       why = None
+                      # The recovery test triggers on what Jupiter would pay, not the chart price
+                      level = change
+                      if mode == "recover" and price and t.get("tokens"):
+                          part = t["tokens"] - (t["tokens"] // 2 if t.get("half") else 0)
+                          back = quote(t["ca"], USDC, part)
+                          if back is not None:
+                              level = back / (QUOTE_USD * 1e6 * part / t["tokens"]) - 1
+                          elif mins < (RIDE_MIN if t.get("half") else MAX_HOLD_MIN):
+                              continue
                       if not price:
                           if mins >= (SCALP_MIN if mode == "scalp" else MAX_HOLD_MIN):
                               why = "no market data, counted as total loss"
                       elif mode == "recover" and not t.get("half"):
-                          if change >= RECOVER_AT:
-                              t["half"] = t["peak"] = price
+                          if level >= RECOVER_AT:
+                              t["half"], t["peak"] = price, 1 + level
                               if t.get("tokens"):
                                   t["got"] = quote(t["ca"], USDC, t["tokens"] // 2)
-                              send(f"RECOVERY PAPER SELL HALF {t['symbol']}: up {change * 100:+.0f}%, "
+                              send(f"RECOVERY PAPER SELL HALF {t['symbol']}: up {level * 100:+.0f}%, "
                                    f"stake taken back, letting the rest ride")
-                          elif change <= -STOP_LOSS:
+                          elif level <= -RECOVER_SL:
                               why = "stop loss"
                           elif mins >= MAX_HOLD_MIN:
                               why = "time limit"
                       elif mode == "recover":
-                          t["peak"] = max(t["peak"], price)
-                          if price <= t["peak"] * (1 - RIDE_TRAIL):
+                          t["peak"] = max(t["peak"], 1 + level)
+                          if 1 + level <= t["peak"] * (1 - RIDE_TRAIL):
                               why = "trailing stop"
                           elif mins >= RIDE_MIN:
                               why = "time limit"
@@ -597,6 +607,6 @@ jobs:
                      "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk, "waiting": waiting, "ctos": ctos, "bundled": bundled[-2000:], "recover": recover, "beat": beat,
                      "winners": dict(list(winners.items())[-5000:]), "sigstats": sigstats, "trail": trail}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v15 is working. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v16 is working. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
