@@ -24,6 +24,7 @@ jobs:
         env:
           TOKEN: ${{ secrets.TOKEN }}
           GH_TOKEN: ${{ github.token }}
+          HELIUS_KEY: ${{ secrets.HELIUS_KEY }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
           TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.quiet != 'true' }}
         run: |
@@ -36,6 +37,7 @@ jobs:
           MAX_ROUND_TRIP = 0.03    # most a buy-then-sell may lose on Jupiter
           MIN_LP_LOCKED = 90       # percent of liquidity locked or burned
           MAX_DEV_HOLD = 5         # percent of supply the creator may hold
+          MAX_SHARED = 3           # reject if this many new wallets share a funder or block
           MIN_VOLUME_24H = 30000
           MAX_AGE_HOURS = 24
           MAX_ALERTS_PER_RUN = 5
@@ -100,6 +102,7 @@ jobs:
           winners = state.get("winners", {})      # wallet -> winning coins it held at entry
           sigstats = state.get("sigstats", {})    # signal -> yes/no -> scalp results
           risk = state.get("risk", {"day": "", "pnl": 0.0, "lock_until": 0})
+          bundled = state.get("bundled", [])
 
           # Scorecard and crash warnings for coins already sent
           try:
@@ -135,6 +138,36 @@ jobs:
               except Exception as e:
                   print("jupiter quote failed:", e)
                   return None
+
+          # Bundle check: needs a free Helius key in the HELIUS_KEY secret
+          HELIUS_KEY = os.environ.get("HELIUS_KEY", "")
+          RPC = ("https://mainnet.helius-rpc.com/?api-key=" + HELIUS_KEY if HELIUS_KEY
+                 else "https://api.mainnet-beta.solana.com")
+
+          def rpc(method, params):
+              time.sleep(0.15)
+              return get(RPC, json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode(),
+                         {"Content-Type": "application/json"})["result"]
+
+          def bundle_check(holders):
+              """Among the top 15 holders, find new wallets that share a funder or bought in the same block."""
+              funders, slots = {}, {}
+              for h in holders[:15]:
+                  history = rpc("getSignaturesForAddress", [h["owner"], {"limit": 100}])
+                  if not history or len(history) >= 100:
+                      continue   # busy or older wallet
+                  first = history[-1]
+                  if not first.get("blockTime") or time.time() - first["blockTime"] > 86400:
+                      continue
+                  tx = rpc("getTransaction", [first["signature"],
+                           {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 0}])
+                  payer = tx["transaction"]["message"]["accountKeys"][0]["pubkey"]
+                  if payer != h["owner"]:
+                      funders[payer] = funders.get(payer, 0) + 1
+                  buys = rpc("getSignaturesForAddress", [h["address"], {"limit": 100}])
+                  if buys and len(buys) < 100:
+                      slots[buys[-1]["slot"]] = slots.get(buys[-1]["slot"], 0) + 1
+              return max(funders.values(), default=0), max(slots.values(), default=0)
 
           # Close pretend trades that hit an exit rule
           def check_paper():
@@ -338,6 +371,22 @@ jobs:
               if lp_locked is None or lp_locked < MIN_LP_LOCKED or dev_pct is None or dev_pct > MAX_DEV_HOLD:
                   print("rejected for lock or dev holding:", a, lp_locked, dev_pct)
                   continue
+              bundle_note = "not checked (no Helius key)"
+              if HELIUS_KEY:
+                  if a in bundled:
+                      continue
+                  try:
+                      real = [h for h in sorted(holders, key=lambda h: float(h["pct"]), reverse=True)
+                              if h.get("owner") and h["owner"] not in skip and h.get("address") not in skip]
+                      same_funder, same_block = bundle_check(real)
+                  except Exception as e:
+                      print("bundle check failed, will retry:", a, type(e).__name__)
+                      continue
+                  if same_funder >= MAX_SHARED or same_block >= MAX_SHARED:
+                      print("rejected for bundle:", a, same_funder, same_block)
+                      bundled.append(a)
+                      continue
+                  bundle_note = "none found in the top 15 holders"
               spend = int(QUOTE_USD * 1000000)
               tokens = quote(USDC, a, spend)
               back = quote(a, USDC, tokens) if tokens else None
@@ -368,7 +417,7 @@ jobs:
               fresh, checked = 0, 0
               for w in owners[:5]:
                   try:
-                      reply = get("https://api.mainnet-beta.solana.com", json.dumps(
+                      reply = get(RPC, json.dumps(
                           {"jsonrpc": "2.0", "id": 1, "method": "getSignaturesForAddress",
                            "params": [w, {"limit": 20}]}).encode(), {"Content-Type": "application/json"})
                       fresh += len(reply["result"]) < 20
@@ -405,6 +454,7 @@ jobs:
                        f"- Top wallet {top1:.0f}% (max {MAX_TOP_WALLET}%), top 10 {top10:.0f}% (max {MAX_TOP10}%)\n"
                        f"- Holders {total or 'unknown'}\n"
                        f"- No mint or freeze power, no RugCheck danger flag\n"
+                       f"- Bundles: {bundle_note}\n"
                        f"- Liquidity locked {lp_locked:.0f}%, dev holds {dev_pct:.1f}%, round trip cost {round_trip:.1%}\n"
                        f"Normal test sells at +{TAKE_PROFIT:.0%}, -{STOP_LOSS:.0%} or after {MAX_HOLD_MIN} min\n"
                        f"Scalp test sells at +{SCALP_TP:.0%}, -{SCALP_SL:.0%} or after {SCALP_MIN} min\n"
@@ -432,7 +482,7 @@ jobs:
 
           # A short "still alive" message every few hours, so silence is not a mystery
           if now - state.get("beat", 0) >= 3 * 3600:
-              send(f"Bot is running. Watching {len(watch)} coins, {len(passed)} pass the market filters right now.")
+              send(f"Bot is running. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, {len(passed)} pass the market filters right now.")
               beat = now
           else:
               beat = state.get("beat", 0)
@@ -494,9 +544,9 @@ jobs:
               print("results page failed, will retry:", e)
 
           json.dump({"watch": watch, "sent": sent[-3000:], "tracked": tracked,
-                     "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk, "recover": recover, "beat": beat,
+                     "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk, "bundled": bundled[-2000:], "recover": recover, "beat": beat,
                      "winners": dict(list(winners.items())[-5000:]), "sigstats": sigstats, "trail": trail}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v13 is working. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v14 is working. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
