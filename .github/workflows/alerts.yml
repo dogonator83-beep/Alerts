@@ -29,10 +29,10 @@ jobs:
           TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.quiet != 'true' }}
         run: |
           cat > bot.py <<'PY'
-          import base64, json, os, time, urllib.error, urllib.parse, urllib.request
+          import base64, html, json, os, time, urllib.error, urllib.parse, urllib.request
 
           # Your filters
-          MIN_LIQUIDITY = 40000
+          MIN_LIQUIDITY = 20000
           MIN_VOLUME_5M = 1000     # dollars traded in the last 5 minutes
           MAX_ROUND_TRIP = 0.03    # most a buy-then-sell may lose on Jupiter
           MIN_LP_LOCKED = 90       # percent of liquidity locked or burned
@@ -84,8 +84,11 @@ jobs:
               with urllib.request.urlopen(req, timeout=30) as r:
                   return json.load(r)
 
-          def send(text):
-              body = urllib.parse.urlencode({"chat_id": os.environ["CHAT_ID"], "text": text}).encode()
+          def send(text, html_mode=False):
+              params = {"chat_id": os.environ["CHAT_ID"], "text": text}
+              if html_mode:
+                  params.update(parse_mode="HTML", disable_web_page_preview="true")
+              body = urllib.parse.urlencode(params).encode()
               get("https://api.telegram.org/bot" + os.environ["TOKEN"] + "/sendMessage", body)
 
           def num(d, a, b):
@@ -472,19 +475,6 @@ jobs:
               if round_trip > MAX_ROUND_TRIP:
                   print(f"rejected for round trip cost: {a} {round_trip:.1%}")
                   continue
-              warns = ", ".join(r["name"] for r in risks) or "none listed"
-              lp = summary.get("lpLockedPct")
-              lp = "unknown" if lp is None else f"{lp:.0f}%"
-              send(f"{p['baseToken']['symbol']}\n"
-                   f"Liquidity: ${liq:,.0f}\n24h volume: ${vol:,.0f}\n"
-                   f"Market cap: ${float(p.get('marketCap') or 0):,.0f}\n"
-                   f"Age: {age:.1f}h\n1h buys/sells: {buys:.0f}/{sells:.0f}\n"
-                   f"LP locked: {lp}\nRugCheck warnings: {warns}\n"
-                   f"Holders: {total or 'unknown'}\n"
-                   f"Top wallet: {top1:.0f}% | Top 10: {top10:.0f}%\n"
-                   + ("PAID BOOST (promoted)\n" if a in boosts else "")
-                   + f"Passed basic checks, can still go to zero.\n\nCA: {a}\n{p['url']}\n"
-                   + (f"\nLinks (unverified):\n{links}" if links else "\nNo website or socials listed"))
               # Extra signals: recorded and compared, not used to filter
               owners = [h["owner"] for h in sorted(holders, key=lambda h: float(h["pct"]), reverse=True)
                         if h.get("owner") and h["owner"] not in skip and h.get("address") not in skip]
@@ -512,33 +502,53 @@ jobs:
                   "Dev still holds": held > 0 if held is not None else None,
               }
               words = {True: "yes", False: "no", None: "unknown"}
-              send("Extra signals for " + p["baseToken"]["symbol"] + " (tracked, not proven):\n"
-                   + "\n".join(f"- {k}: {words[v]}" for k, v in signals.items()))
+              warns = ", ".join(r["name"] for r in risks) or "none listed"
+
+              def short(v):
+                  v = float(v or 0)
+                  return f"{v / 1e6:.1f}M" if v >= 1e6 else f"{v / 1e3:.1f}K" if v >= 1e3 else f"{v:.0f}"
+
+              def link(label, url):
+                  return f'<a href="{html.escape(str(url))}">{html.escape(label)}</a>'
+
+              info = p.get("info") or {}
+              socials = [link({"twitter": "X", "telegram": "TG"}.get(x.get("type"), "Social"), x.get("url"))
+                         for x in info.get("socials") or [] if str(x.get("url", "")).startswith("https://")]
+              socials += [link("Web", x.get("url")) for x in (info.get("websites") or [])[:1]
+                          if str(x.get("url", "")).startswith("https://")]
+              charts = [link("DEX", p["url"]), link("RugCheck", "https://rugcheck.xyz/tokens/" + a),
+                        link("Solscan", "https://solscan.io/token/" + a)]
+              name = html.escape(str(p["baseToken"].get("name") or p["baseToken"]["symbol"])[:40])
+              symbol = html.escape(str(p["baseToken"]["symbol"])[:15])
+              holders_line = " · ".join(f"{x:.1f}" for x in pcts[:5]) or "none"
+              send(f"💊 <b>{name}</b> [{short(p.get('marketCap'))}/{num(p, 'priceChange', 'h1'):+.0f}%] ${symbol}\n"
+                   f"🟪 Solana @ {html.escape(str(p.get('dexId', '?')))}" + (" · 📣 PAID BOOST" if a in boosts else "") + "\n"
+                   f"💰 USD: {float(p['priceUsd']):.8f}\n"
+                   f"💎 FDV: {short(p.get('fdv') or p.get('marketCap'))}\n"
+                   f"💦 Liq: {short(liq)} · locked {lp_locked:.0f}%\n"
+                   f"📊 Vol: {short(vol)} · Age: {age:.1f}h\n"
+                   f"📈 1H: {short(num(p, 'volume', 'h1'))} · {num(p, 'priceChange', 'h1'):+.1f}% · 🅑 {buys:.0f} Ⓢ {sells:.0f}\n\n"
+                   f"👥 TH: {holders_line} [top 10: {top10:.0f}%]\n"
+                   f"🤝 Total: {short(total) if total else 'unknown'} · Dev: {dev_pct:.1f}%\n"
+                   f"🌱 Fresh in top 5: {f'{fresh} of {checked}' if checked else 'unknown'}\n"
+                   f"🔗 Bundles: {bundle_note}\n"
+                   f"🧠 Smart wallet: {words[signals['Smart wallet holds it']]} · Insiders: {words[signals['Linked insider wallets']]}\n"
+                   f"🔁 Round trip cost: {round_trip:.1%}\n"
+                   f"⚠️ RugCheck: {html.escape(warns[:200])}\n"
+                   f"✅ Signals: {html.escape(', '.join(aligned))}\n\n"
+                   f"<code>{a}</code>\n"
+                   f"💹 {' · '.join(charts)}\n"
+                   + (f"🌐 {' · '.join(socials[:4])} (unverified)\n" if socials else "")
+                   + "Can still go to zero.", True)
               if now < risk["lock_until"]:
                   send("No pretend trade: paused after the daily loss limit.")
               elif len({t["ca"] for t in paper}) >= MAX_OPEN_COINS:
                   send(f"No pretend trade: already {MAX_OPEN_COINS} coins open.")
               else:
                   send(f"PAPER BUY {p['baseToken']['symbol']}: {STAKE} EUR (pretend)\n"
-                       f"Why it joined:\n"
-                       f"- Liquidity ${liq:,.0f} (needs ${MIN_LIQUIDITY:,}+)\n"
-                       f"- 24h volume ${vol:,.0f} (needs ${MIN_VOLUME_24H:,}+)\n"
-                       f"- Age {age:.1f}h (max {MAX_AGE_HOURS}h)\n"
-                       f"- Buyers lead: {buys:.0f} buys vs {sells:.0f} sells in 1h\n"
-                       f"- Price: {num(p, 'priceChange', 'm5'):+.0f}% in 5m, {num(p, 'priceChange', 'h1'):+.0f}% in 1h\n"
-                       f"- Volume holding: ${num(p, 'volume', 'm5'):,.0f} in 5m, ${num(p, 'volume', 'h1'):,.0f} in 1h\n"
-                       f"- Market cap ${float(p.get('marketCap') or 0):,.0f}\n"
-                       f"- Has a website or socials (not verified)\n"
-                       f"- Top wallet {top1:.0f}% (max {MAX_TOP_WALLET}%), top 10 {top10:.0f}% (max {MAX_TOP10}%)\n"
-                       f"- Holders {total or 'unknown'}\n"
-                       f"- No mint or freeze power, no RugCheck danger flag\n"
-                       f"- Signals aligned: {', '.join(aligned)}\n"
-                       f"- Bundles: {bundle_note}\n"
-                       f"- Liquidity locked {lp_locked:.0f}%, dev holds {dev_pct:.1f}%, round trip cost {round_trip:.1%}\n"
-                       f"Normal test sells at +{TAKE_PROFIT:.0%}, -{STOP_LOSS:.0%} or after {MAX_HOLD_MIN} min\n"
-                       f"Scalp test sells at +{SCALP_TP:.0%}, -{SCALP_SL:.0%} or after {SCALP_MIN} min\n"
-                       f"Trailing test sells {TRAIL_DROP:.0%} below the peak or after {TRAIL_MIN} min\n"
-                       f"Recovery test sells half at +{RECOVER_AT:.0%}, then trails the rest")
+                       f"Why: passed every filter; signals: {', '.join(aligned)}\n"
+                       f"Exits: normal +{TAKE_PROFIT:.0%}/-{STOP_LOSS:.0%}, scalp +{SCALP_TP:.0%}/-{SCALP_SL:.0%}, "
+                       f"trailing {TRAIL_DROP:.0%}, recovery at +{RECOVER_AT:.0%}")
                   paper.append({"ca": a, "pair": p["pairAddress"], "symbol": p["baseToken"]["symbol"],
                                 "price": float(p["priceUsd"]), "time": now})
                   paper[-1].update(signals=signals, holders=owners[:20], tokens=tokens)
@@ -633,6 +643,6 @@ jobs:
                      "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk, "weekly": weekly, "waiting": waiting, "ctos": ctos, "bundled": bundled[-2000:], "recover": recover, "beat": beat,
                      "winners": dict(list(winners.items())[-5000:]), "sigstats": sigstats, "trail": trail}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v17 is working. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v18 is working. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
