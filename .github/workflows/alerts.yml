@@ -38,7 +38,7 @@ jobs:
           MIN_LP_LOCKED = 90       # percent of liquidity locked or burned
           MAX_DEV_HOLD = 5         # percent of supply the creator may hold
           # Watchlist: looser "look at it yourself" picks, never paper traded
-          WATCH_LIQ, WATCH_VOL = 5000, 10000
+          WATCH_LIQ, WATCH_VOL = 3000, 1000
           WATCH_PER_RUN = 2
           MAX_SHARED = 3           # reject if this many new wallets share a funder or block
           MIN_SIGNALS = 2          # X/Telegram, boost, takeover, smart wallet, pullback
@@ -583,10 +583,11 @@ jobs:
           for a, p in coins.items():
               buys, sells = num(p.get("txns") or {}, "h1", "buys"), num(p.get("txns") or {}, "h1", "sells")
               age = (now - born.get(a, 0)) / 3600
-              if (a not in picked and a not in sent and age <= MAX_AGE_HOURS and buys >= 20 and sells >= 10
+              if (a not in picked and a not in sent and age <= MAX_AGE_HOURS and buys >= 10 and sells >= 3
                       and num(p, "liquidity", "usd") >= WATCH_LIQ and num(p, "volume", "h24") >= WATCH_VOL
                       and num(p, "priceChange", "h1") > 0):
-                  loose.append((num(p, "volume", "h1"), a, p, age, buys, sells))
+                  busy = num(p, "volume", "h1") / max(float(p.get("marketCap") or 0), 1)
+                  loose.append((busy, a, p, age, buys, sells))
           shown = 0
           for vol1, a, p, age, buys, sells in sorted(loose, key=lambda x: x[0], reverse=True)[:8]:
               if shown >= WATCH_PER_RUN:
@@ -691,6 +692,6 @@ jobs:
                      "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk, "picked": picked[-3000:], "weekly": weekly, "waiting": waiting, "ctos": ctos, "bundled": bundled[-2000:], "recover": recover, "beat": beat,
                      "winners": dict(list(winners.items())[-5000:]), "sigstats": sigstats, "trail": trail}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v19 is working. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v20 is working. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
