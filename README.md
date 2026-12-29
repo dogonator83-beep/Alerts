@@ -2,9 +2,9 @@
 
 Pretend money only. Times are UTC.
 
-**Normal: -5.87 EUR** | Closed: 3 | Won: 1
+**Normal: -4.55 EUR** | Closed: 4 | Won: 2
 
-**Scalp: +1.93 EUR** | Closed: 2 | Won: 2
+**Scalp: +3.25 EUR** | Closed: 3 | Won: 3
 
 **Trailing stop: +0.19 EUR** | Closed: 1 | Won: 1
 
@@ -14,21 +14,26 @@ Pretend money only. Times are UTC.
 
 | Week starting | Test | Trades | Won | Result |
 |---|---|---|---|---|
-| 2026-12-28 | Scalp | 1 | 1 | +0.03 EUR |
+| 2026-12-28 | Scalp | 2 | 2 | +1.34 EUR |
 | 2026-12-28 | Trailing stop | 1 | 1 | +0.19 EUR |
-| 2026-12-28 | Normal | 1 | 1 | +0.15 EUR |
+| 2026-12-28 | Normal | 2 | 2 | +1.47 EUR |
 | 2026-12-28 | Capital recovery | 1 | 1 | +0.15 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
 | 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
 
 ## Open trades
 
-None right now.
+| Test | Coin | Bought | Entry price |
+|---|---|---|---|
+| TRAIL | [Max](https://dexscreener.com/solana/ArFbfr7Yg9XMEZWRYJzRnSdhBWCrczLfiXxx5VHi2CPm) | 29 Dec 23:15 | $0.00010880 |
+| RECOVER | [Max](https://dexscreener.com/solana/ArFbfr7Yg9XMEZWRYJzRnSdhBWCrczLfiXxx5VHi2CPm) | 29 Dec 23:15 | $0.00010880 |
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| SCALP | [Max](https://dexscreener.com/solana/ArFbfr7Yg9XMEZWRYJzRnSdhBWCrczLfiXxx5VHi2CPm) | 29 Dec 23:17 | take profit | +147% | +1.32 EUR |
+| NORMAL | [Max](https://dexscreener.com/solana/ArFbfr7Yg9XMEZWRYJzRnSdhBWCrczLfiXxx5VHi2CPm) | 29 Dec 23:17 | take profit | +147% | +1.32 EUR |
 | RECOVER | [FIDEL](https://dexscreener.com/solana/Yrbx4c9HthD3BaLkdLwoFu8UdG12jjKgQX79E5FkP79) | 29 Dec 22:45 | time limit | +23% | +0.15 EUR |
 | NORMAL | [FIDEL](https://dexscreener.com/solana/Yrbx4c9HthD3BaLkdLwoFu8UdG12jjKgQX79E5FkP79) | 29 Dec 22:45 | time limit | +23% | +0.15 EUR |
 | TRAIL | [FIDEL](https://dexscreener.com/solana/Yrbx4c9HthD3BaLkdLwoFu8UdG12jjKgQX79E5FkP79) | 29 Dec 22:30 | trailing stop | +22% | +0.19 EUR |
@@ -42,9 +47,9 @@ Average result per pretend trade. Ignore until both sides have 30 or more trades
 
 | Signal | Yes | No |
 |---|---|---|
-| Fresh wallets among top 5 | no data | +0.03 EUR (1) |
-| Linked insider wallets | +0.03 EUR (1) | no data |
-| Pullback entry | no data | +0.03 EUR (1) |
-| Paid boost | no data | +0.03 EUR (1) |
-| Community takeover | +0.03 EUR (1) | no data |
-| Dev still holds | no data | +0.03 EUR (1) |
+| Fresh wallets among top 5 | no data | +0.67 EUR (2) |
+| Linked insider wallets | +0.03 EUR (1) | +1.32 EUR (1) |
+| Pullback entry | +1.32 EUR (1) | +0.03 EUR (1) |
+| Paid boost | +1.32 EUR (1) | +0.03 EUR (1) |
+| Community takeover | +0.03 EUR (1) | +1.32 EUR (1) |
+| Dev still holds | no data | +0.67 EUR (2) |
