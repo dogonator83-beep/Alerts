@@ -616,6 +616,8 @@ jobs:
               except Exception as e:
                   print("watchlist check failed:", type(e).__name__)
 
+          print(f"watchlist: {len(loose)} candidates, {shown} shown, {len(picked)} seen in total")
+
           # A short "still alive" message every few hours, so silence is not a mystery
           if now - state.get("beat", 0) >= 3 * 3600:
               send(f"Bot is running. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, {len(passed)} pass the market filters right now.")
