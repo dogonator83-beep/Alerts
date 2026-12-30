@@ -23,7 +23,12 @@ Pretend money only. Times are UTC.
 
 ## Open trades
 
-None right now.
+| Test | Coin | Bought | Entry price |
+|---|---|---|---|
+| NORMAL | [QUINNIE](https://dexscreener.com/solana/EQFvJHtrRzkCVQxCJxkYniUCazN1TUthbnzZPjJRPaZ6) | 30 Dec 05:10 | $0.00018910 |
+| SCALP | [QUINNIE](https://dexscreener.com/solana/EQFvJHtrRzkCVQxCJxkYniUCazN1TUthbnzZPjJRPaZ6) | 30 Dec 05:10 | $0.00018910 |
+| TRAIL | [QUINNIE](https://dexscreener.com/solana/EQFvJHtrRzkCVQxCJxkYniUCazN1TUthbnzZPjJRPaZ6) | 30 Dec 05:10 | $0.00018910 |
+| RECOVER | [QUINNIE](https://dexscreener.com/solana/EQFvJHtrRzkCVQxCJxkYniUCazN1TUthbnzZPjJRPaZ6) | 30 Dec 05:10 | $0.00018910 |
 
 ## Closed trades
 
