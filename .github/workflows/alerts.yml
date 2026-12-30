@@ -303,10 +303,12 @@ jobs:
                       history.append({"mode": tag, "symbol": t["symbol"], "pair": t["pair"], "why": why, "time": now,
                                       "change": change, "result": result})
                       add_week(weekly, tag, now, result)
-                      send(f"{title}: {tag} PAPER SELL {t['symbol']} ({why})\n"
-                           f"Price {change * 100:+.0f}% after {mins:.0f} min\n"
-                           f"Result after costs: {result:+.2f} EUR (pretend, {basis})\n"
-                           f"{tag} total: {score['profit']:+.2f} EUR, {score['wins']} of {score['trades']} trades won")
+                      send(f"{title}\n\n"
+                           f"🪙 {t['symbol']} · {tag} test (pretend)\n"
+                           f"📈 Price: {change * 100:+.0f}% after {mins:.0f} min\n"
+                           f"💶 Result: {result:+.2f} EUR ({basis})\n\n"
+                           f"📒 {tag} total: {score['profit']:+.2f} EUR\n"
+                           f"🏆 Won: {score['wins']} of {score['trades']}")
                       paper.remove(t)
               except Exception as e:
                   print("paper trading failed, will retry:", e)
@@ -549,10 +551,14 @@ jobs:
               elif len({t["ca"] for t in paper}) >= MAX_OPEN_COINS:
                   send(f"No pretend trade: already {MAX_OPEN_COINS} coins open.")
               else:
-                  send(f"PAPER BUY {p['baseToken']['symbol']}: {STAKE} EUR (pretend)\n"
-                       f"Why: passed every filter; signals: {', '.join(aligned)}\n"
-                       f"Exits: normal +{TAKE_PROFIT:.0%}/-{STOP_LOSS:.0%}, scalp +{SCALP_TP:.0%}/-{SCALP_SL:.0%}, "
-                       f"trailing {TRAIL_DROP:.0%}, recovery at +{RECOVER_AT:.0%}")
+                  send(f"🟢 PAPER BUY (pretend)\n\n"
+                       f"🪙 {p['baseToken']['symbol']} · {STAKE} EUR\n"
+                       f"✅ Signals: {', '.join(aligned)}\n\n"
+                       f"🎯 Exits\n"
+                       f"• Normal: +{TAKE_PROFIT:.0%} / -{STOP_LOSS:.0%}\n"
+                       f"• Scalp: +{SCALP_TP:.0%} / -{SCALP_SL:.0%}\n"
+                       f"• Trailing: {TRAIL_DROP:.0%} below peak\n"
+                       f"• Recovery: half at +{RECOVER_AT:.0%}")
                   paper.append({"ca": a, "pair": p["pairAddress"], "symbol": p["baseToken"]["symbol"],
                                 "price": float(p["priceUsd"]), "time": now})
                   paper[-1].update(signals=signals, holders=owners[:20], tokens=tokens)
@@ -603,15 +609,43 @@ jobs:
                   skip = {k for k, v in (report.get("knownAccounts") or {}).items() if v.get("type") in ("AMM", "LOCKER")}
                   pcts = sorted((float(h["pct"]) for h in report.get("topHolders") or []
                                  if h.get("owner") not in skip and h.get("address") not in skip), reverse=True)
-                  name = html.escape(str(p["baseToken"]["symbol"])[:15])
-                  send(f"👀 <b>WATCHLIST ${name}</b> (not vetted, not paper traded)\n"
-                       f"MC {money(p.get('marketCap'))} · Liq {money(num(p, 'liquidity', 'usd'))} · Vol {money(num(p, 'volume', 'h24'))}\n"
-                       f"Age {age:.1f}h · 1h {num(p, 'priceChange', 'h1'):+.0f}% · 🅑 {buys:.0f} Ⓢ {sells:.0f}\n"
-                       f"Holders {report.get('totalHolders') or 'unknown'} · Top 10: "
-                       + (f"{sum(pcts[:10]):.0f}%" if pcts else "unknown") + "\n"
-                       + f"⚠️ {html.escape(', '.join(r['name'] for r in risks)[:200] or 'No RugCheck warnings listed')}\n\n"
-                       f"<code>{a}</code>\n"
-                       f"<a href=\"{html.escape(p['url'])}\">DEX</a> · <a href=\"https://rugcheck.xyz/tokens/{a}\">RugCheck</a>", True)
+                  info = p.get("info") or {}
+                  name = html.escape(str(p["baseToken"].get("name") or p["baseToken"]["symbol"])[:40])
+                  symbol = html.escape(str(p["baseToken"]["symbol"])[:15])
+                  top = " · ".join(f"{x:.1f}" for x in pcts[:5])
+                  supply = float(token.get("supply") or 0)
+                  dev = (f"{float(report.get('creatorBalance') or 0) / supply * 100:.1f}%" if supply else "unknown")
+                  fresh, checked = 0, 0
+                  owners = [h["owner"] for h in sorted(report.get("topHolders") or [], key=lambda h: float(h["pct"]), reverse=True)
+                            if h.get("owner") and h["owner"] not in skip and h.get("address") not in skip]
+                  for w in owners[:5]:
+                      try:
+                          fresh += len(rpc("getSignaturesForAddress", [w, {"limit": 20}])) < 20
+                          checked += 1
+                      except Exception as e:
+                          print("wallet check failed:", type(e).__name__)
+                  links = [f'<a href="{html.escape(str(x.get("url")))}">{label}</a>'
+                           for label, x in [({"twitter": "X", "telegram": "TG"}.get(x.get("type"), "Social"), x)
+                                            for x in info.get("socials") or []]
+                           + [("Web", x) for x in (info.get("websites") or [])[:1]]
+                           if str(x.get("url", "")).startswith("https://")]
+                  send(f"👀 <b>WATCHLIST</b>\n\n"
+                       f"💊 <b>{name}</b> [{money(p.get('marketCap'))}/{num(p, 'priceChange', 'h1'):+.0f}%] ${symbol}\n"
+                       f"🟪 Solana @ {html.escape(str(p.get('dexId', '?')))}\n"
+                       f"💰 USD: {float(p.get('priceUsd') or 0):.8f}\n"
+                       f"💎 MC: {money(p.get('marketCap'))}\n"
+                       f"💦 Liq: {money(num(p, 'liquidity', 'usd'))}\n"
+                       f"📊 Vol: {money(num(p, 'volume', 'h24'))} · Age: {age:.1f}h\n"
+                       f"📈 1H: {money(num(p, 'volume', 'h1'))} · {num(p, 'priceChange', 'h1'):+.1f}% · 🅑 {buys:.0f} Ⓢ {sells:.0f}\n\n"
+                       f"👥 TH: {top or 'unknown'}" + (f" [top 10: {sum(pcts[:10]):.0f}%]" if pcts else "") + "\n"
+                       f"🤝 Total: {report.get('totalHolders') or 'unknown'} · Dev: {dev}\n"
+                       f"🌱 Fresh in top 5: " + (f"{fresh} of {checked}" if checked else "unknown") + "\n"
+                       f"⚠️ RugCheck: {html.escape(', '.join(r['name'] for r in risks)[:200] or 'none listed')}\n\n"
+                       f"<code>{a}</code>\n\n"
+                       f"💹 <a href=\"{html.escape(p['url'])}\">DEX</a> · <a href=\"https://rugcheck.xyz/tokens/{a}\">RugCheck</a>"
+                       f" · <a href=\"https://solscan.io/token/{a}\">Solscan</a>\n"
+                       + (f"🌐 {' · '.join(links[:4])} (unverified)\n" if links else "🌐 No socials listed\n")
+                       + "\nNot vetted. Can go to zero.", True)
                   picked.append(a)
                   shown += 1
               except Exception as e:
@@ -692,6 +726,6 @@ jobs:
                      "stats": stats, "boosts": boosts, "paper": paper, "book": book, "history": history[-200:], "scalp": scalp, "risk": risk, "picked": picked[-3000:], "weekly": weekly, "waiting": waiting, "ctos": ctos, "bundled": bundled[-2000:], "recover": recover, "beat": beat,
                      "winners": dict(list(winners.items())[-5000:]), "sigstats": sigstats, "trail": trail}, open("state.json", "w"))
           if os.environ.get("TEST") == "true":
-              send(f"Bot v20 is working. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, sent {count} alerts this run.")
+              send(f"Bot v21 is working. Helius bundle check: {'on' if HELIUS_KEY else 'off'}. Watching {len(watch)} coins, sent {count} alerts this run.")
           PY
           python3 bot.py
