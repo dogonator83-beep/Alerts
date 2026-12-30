@@ -4,9 +4,9 @@ Pretend money only. Times are UTC.
 
 **Normal: -5.29 EUR** | Closed: 6 | Won: 2
 
-**Scalp: +2.83 EUR** | Closed: 5 | Won: 3
+**Scalp: +2.71 EUR** | Closed: 6 | Won: 3
 
-**Trailing stop: +8.38 EUR** | Closed: 4 | Won: 2
+**Trailing stop: +8.22 EUR** | Closed: 5 | Won: 2
 
 **Capital recovery: +3.29 EUR** | Closed: 4 | Won: 2
 
@@ -14,8 +14,8 @@ Pretend money only. Times are UTC.
 
 | Week starting | Test | Trades | Won | Result |
 |---|---|---|---|---|
-| 2026-12-28 | Scalp | 4 | 2 | +0.93 EUR |
-| 2026-12-28 | Trailing stop | 4 | 2 | +8.38 EUR |
+| 2026-12-28 | Scalp | 5 | 2 | +0.80 EUR |
+| 2026-12-28 | Trailing stop | 5 | 2 | +8.22 EUR |
 | 2026-12-28 | Normal | 4 | 2 | +0.74 EUR |
 | 2026-12-28 | Capital recovery | 4 | 2 | +3.29 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
@@ -26,14 +26,14 @@ Pretend money only. Times are UTC.
 | Test | Coin | Bought | Entry price |
 |---|---|---|---|
 | NORMAL | [QUINNIE](https://dexscreener.com/solana/EQFvJHtrRzkCVQxCJxkYniUCazN1TUthbnzZPjJRPaZ6) | 30 Dec 05:10 | $0.00018910 |
-| SCALP | [QUINNIE](https://dexscreener.com/solana/EQFvJHtrRzkCVQxCJxkYniUCazN1TUthbnzZPjJRPaZ6) | 30 Dec 05:10 | $0.00018910 |
-| TRAIL | [QUINNIE](https://dexscreener.com/solana/EQFvJHtrRzkCVQxCJxkYniUCazN1TUthbnzZPjJRPaZ6) | 30 Dec 05:10 | $0.00018910 |
 | RECOVER | [QUINNIE](https://dexscreener.com/solana/EQFvJHtrRzkCVQxCJxkYniUCazN1TUthbnzZPjJRPaZ6) | 30 Dec 05:10 | $0.00018910 |
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| TRAIL | [QUINNIE](https://dexscreener.com/solana/EQFvJHtrRzkCVQxCJxkYniUCazN1TUthbnzZPjJRPaZ6) | 30 Dec 05:27 | trailing stop | -8% | -0.15 EUR |
+| SCALP | [QUINNIE](https://dexscreener.com/solana/EQFvJHtrRzkCVQxCJxkYniUCazN1TUthbnzZPjJRPaZ6) | 30 Dec 05:25 | time limit | -5% | -0.12 EUR |
 | NORMAL | [2027](https://dexscreener.com/solana/G9sHS1uvujR2vHWG16NHARpmv1hsXmCF9F2JN2ZDBGDE) | 30 Dec 04:10 | stop loss | -30% | -0.36 EUR |
 | NORMAL | [AI](https://dexscreener.com/solana/AiFMhg7V2VBpWm5GgSv5PKgEYjHzqnydw9PnRuBiaAvC) | 30 Dec 04:01 | stop loss | -30% | -0.37 EUR |
 | RECOVER | [AI](https://dexscreener.com/solana/AiFMhg7V2VBpWm5GgSv5PKgEYjHzqnydw9PnRuBiaAvC) | 30 Dec 04:01 | stop loss | -18% | -0.37 EUR |
@@ -59,9 +59,9 @@ Average result per pretend trade. Ignore until both sides have 30 or more trades
 
 | Signal | Yes | No |
 |---|---|---|
-| Fresh wallets among top 5 | no data | +0.23 EUR (4) |
-| Linked insider wallets | -0.13 EUR (3) | +1.32 EUR (1) |
-| Pullback entry | +0.53 EUR (2) | -0.07 EUR (2) |
-| Paid boost | +0.58 EUR (2) | -0.11 EUR (2) |
-| Community takeover | +0.03 EUR (1) | +0.30 EUR (3) |
-| Dev still holds | no data | +0.23 EUR (4) |
+| Fresh wallets among top 5 | no data | +0.16 EUR (5) |
+| Linked insider wallets | -0.13 EUR (3) | +0.60 EUR (2) |
+| Pullback entry | +0.53 EUR (2) | -0.09 EUR (3) |
+| Paid boost | +0.34 EUR (3) | -0.11 EUR (2) |
+| Community takeover | +0.03 EUR (1) | +0.19 EUR (4) |
+| Dev still holds | -0.12 EUR (1) | +0.23 EUR (4) |
