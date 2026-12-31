@@ -6,7 +6,7 @@ Pretend money only. Times are UTC.
 
 **Scalp: +3.08 EUR** | Closed: 14 | Won: 7
 
-**Trailing stop: +8.63 EUR** | Closed: 12 | Won: 5
+**Trailing stop: +8.55 EUR** | Closed: 13 | Won: 5
 
 **Capital recovery: +6.82 EUR** | Closed: 12 | Won: 7
 
@@ -15,7 +15,7 @@ Pretend money only. Times are UTC.
 | Week starting | Test | Trades | Won | Result |
 |---|---|---|---|---|
 | 2026-12-28 | Scalp | 13 | 6 | +1.18 EUR |
-| 2026-12-28 | Trailing stop | 12 | 5 | +8.63 EUR |
+| 2026-12-28 | Trailing stop | 13 | 5 | +8.55 EUR |
 | 2026-12-28 | Normal | 12 | 7 | +2.03 EUR |
 | 2026-12-28 | Capital recovery | 12 | 7 | +6.82 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
@@ -26,13 +26,13 @@ Pretend money only. Times are UTC.
 | Test | Coin | Bought | Entry price |
 |---|---|---|---|
 | NORMAL | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 21:05 | $0.00009867 |
-| TRAIL | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 21:05 | $0.00009867 |
 | RECOVER | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 21:05 | $0.00009867 |
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| TRAIL | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 21:41 | trailing stop | -13% | -0.08 EUR |
 | SCALP | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 21:20 | time limit | -2% | -0.07 EUR |
 | RECOVER | [SAM](https://dexscreener.com/solana/C2RqLk5rsfWT9Wj5vrmmUS5NcFFaEedT1dTTtEQh3JWP) | 31 Dec 20:35 | time limit | +50% | +0.39 EUR |
 | NORMAL | [SAM](https://dexscreener.com/solana/C2RqLk5rsfWT9Wj5vrmmUS5NcFFaEedT1dTTtEQh3JWP) | 31 Dec 19:53 | take profit | +56% | +0.52 EUR |
