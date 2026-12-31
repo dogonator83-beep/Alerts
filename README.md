@@ -2,13 +2,13 @@
 
 Pretend money only. Times are UTC.
 
-**Normal: -3.99 EUR** | Closed: 14 | Won: 7
+**Normal: -4.07 EUR** | Closed: 15 | Won: 7
 
 **Scalp: +3.08 EUR** | Closed: 14 | Won: 7
 
 **Trailing stop: +8.55 EUR** | Closed: 13 | Won: 5
 
-**Capital recovery: +6.82 EUR** | Closed: 12 | Won: 7
+**Capital recovery: +6.74 EUR** | Closed: 13 | Won: 7
 
 ## Weekly profit and loss
 
@@ -16,22 +16,21 @@ Pretend money only. Times are UTC.
 |---|---|---|---|---|
 | 2026-12-28 | Scalp | 13 | 6 | +1.18 EUR |
 | 2026-12-28 | Trailing stop | 13 | 5 | +8.55 EUR |
-| 2026-12-28 | Normal | 12 | 7 | +2.03 EUR |
-| 2026-12-28 | Capital recovery | 12 | 7 | +6.82 EUR |
+| 2026-12-28 | Normal | 13 | 7 | +1.95 EUR |
+| 2026-12-28 | Capital recovery | 13 | 7 | +6.74 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
 | 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
 
 ## Open trades
 
-| Test | Coin | Bought | Entry price |
-|---|---|---|---|
-| NORMAL | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 21:05 | $0.00009867 |
-| RECOVER | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 21:05 | $0.00009867 |
+None right now.
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| RECOVER | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 22:05 | time limit | -2% | -0.08 EUR |
+| NORMAL | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 22:05 | time limit | -2% | -0.08 EUR |
 | TRAIL | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 21:41 | trailing stop | -13% | -0.08 EUR |
 | SCALP | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 21:20 | time limit | -2% | -0.07 EUR |
 | RECOVER | [SAM](https://dexscreener.com/solana/C2RqLk5rsfWT9Wj5vrmmUS5NcFFaEedT1dTTtEQh3JWP) | 31 Dec 20:35 | time limit | +50% | +0.39 EUR |
