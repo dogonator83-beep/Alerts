@@ -23,7 +23,12 @@ Pretend money only. Times are UTC.
 
 ## Open trades
 
-None right now.
+| Test | Coin | Bought | Entry price |
+|---|---|---|---|
+| NORMAL | [ZMASK](https://dexscreener.com/solana/5FLPhfFhbntbwgzbhBfz2DbiWXvZtatxNRsAmHVCGKsu) | 31 Dec 08:37 | $0.00006227 |
+| SCALP | [ZMASK](https://dexscreener.com/solana/5FLPhfFhbntbwgzbhBfz2DbiWXvZtatxNRsAmHVCGKsu) | 31 Dec 08:37 | $0.00006227 |
+| TRAIL | [ZMASK](https://dexscreener.com/solana/5FLPhfFhbntbwgzbhBfz2DbiWXvZtatxNRsAmHVCGKsu) | 31 Dec 08:37 | $0.00006227 |
+| RECOVER | [ZMASK](https://dexscreener.com/solana/5FLPhfFhbntbwgzbhBfz2DbiWXvZtatxNRsAmHVCGKsu) | 31 Dec 08:37 | $0.00006227 |
 
 ## Closed trades
 
