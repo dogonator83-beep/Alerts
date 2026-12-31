@@ -6,7 +6,7 @@ Pretend money only. Times are UTC.
 
 **Scalp: +2.75 EUR** | Closed: 8 | Won: 4
 
-**Trailing stop: +8.40 EUR** | Closed: 7 | Won: 3
+**Trailing stop: +8.36 EUR** | Closed: 8 | Won: 3
 
 **Capital recovery: +3.79 EUR** | Closed: 7 | Won: 3
 
@@ -15,7 +15,7 @@ Pretend money only. Times are UTC.
 | Week starting | Test | Trades | Won | Result |
 |---|---|---|---|---|
 | 2026-12-28 | Scalp | 7 | 3 | +0.84 EUR |
-| 2026-12-28 | Trailing stop | 7 | 3 | +8.40 EUR |
+| 2026-12-28 | Trailing stop | 8 | 3 | +8.36 EUR |
 | 2026-12-28 | Normal | 7 | 3 | +0.66 EUR |
 | 2026-12-28 | Capital recovery | 7 | 3 | +3.79 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
@@ -27,13 +27,13 @@ Pretend money only. Times are UTC.
 |---|---|---|---|
 | NORMAL | [faucet](https://dexscreener.com/solana/DLQ3S9Mt8LWdmbrPHaAn8Ke9sdfXj1T5tQc6Yfw9oPg2) | 31 Dec 07:25 | $0.00019320 |
 | SCALP | [faucet](https://dexscreener.com/solana/DLQ3S9Mt8LWdmbrPHaAn8Ke9sdfXj1T5tQc6Yfw9oPg2) | 31 Dec 07:25 | $0.00019320 |
-| TRAIL | [faucet](https://dexscreener.com/solana/DLQ3S9Mt8LWdmbrPHaAn8Ke9sdfXj1T5tQc6Yfw9oPg2) | 31 Dec 07:25 | $0.00019320 |
 | RECOVER | [faucet](https://dexscreener.com/solana/DLQ3S9Mt8LWdmbrPHaAn8Ke9sdfXj1T5tQc6Yfw9oPg2) | 31 Dec 07:25 | $0.00019320 |
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| TRAIL | [faucet](https://dexscreener.com/solana/DLQ3S9Mt8LWdmbrPHaAn8Ke9sdfXj1T5tQc6Yfw9oPg2) | 31 Dec 07:38 | trailing stop | +6% | -0.03 EUR |
 | NORMAL | [GRASS](https://dexscreener.com/solana/5UoB9jqz4ypvxkfyVkaYENr5xhofpcRVPUhZx5vTHsJC) | 31 Dec 05:14 | stop loss | -32% | -0.53 EUR |
 | RECOVER | [GRASS](https://dexscreener.com/solana/5UoB9jqz4ypvxkfyVkaYENr5xhofpcRVPUhZx5vTHsJC) | 31 Dec 05:13 | stop loss | -11% | -0.39 EUR |
 | TRAIL | [GRASS](https://dexscreener.com/solana/5UoB9jqz4ypvxkfyVkaYENr5xhofpcRVPUhZx5vTHsJC) | 31 Dec 05:12 | trailing stop | -17% | -0.25 EUR |
