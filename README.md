@@ -2,13 +2,13 @@
 
 Pretend money only. Times are UTC.
 
-**Normal: -4.07 EUR** | Closed: 15 | Won: 7
+**Normal: -4.44 EUR** | Closed: 16 | Won: 7
 
 **Scalp: +2.86 EUR** | Closed: 15 | Won: 7
 
 **Trailing stop: +8.33 EUR** | Closed: 14 | Won: 5
 
-**Capital recovery: +6.74 EUR** | Closed: 13 | Won: 7
+**Capital recovery: +6.37 EUR** | Closed: 14 | Won: 7
 
 ## Weekly profit and loss
 
@@ -16,22 +16,21 @@ Pretend money only. Times are UTC.
 |---|---|---|---|---|
 | 2026-12-28 | Scalp | 14 | 6 | +0.96 EUR |
 | 2026-12-28 | Trailing stop | 14 | 5 | +8.33 EUR |
-| 2026-12-28 | Normal | 13 | 7 | +1.95 EUR |
-| 2026-12-28 | Capital recovery | 13 | 7 | +6.74 EUR |
+| 2026-12-28 | Normal | 14 | 7 | +1.58 EUR |
+| 2026-12-28 | Capital recovery | 14 | 7 | +6.37 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
 | 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
 
 ## Open trades
 
-| Test | Coin | Bought | Entry price |
-|---|---|---|---|
-| NORMAL | [GABL](https://dexscreener.com/solana/GDYJ7L6dy6PgEfuer8pVN9MumoGMnhHJQzKDbxdD2i3N) | 31 Dec 22:05 | $0.00009694 |
-| RECOVER | [GABL](https://dexscreener.com/solana/GDYJ7L6dy6PgEfuer8pVN9MumoGMnhHJQzKDbxdD2i3N) | 31 Dec 22:05 | $0.00009694 |
+None right now.
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| RECOVER | [GABL](https://dexscreener.com/solana/GDYJ7L6dy6PgEfuer8pVN9MumoGMnhHJQzKDbxdD2i3N) | 31 Dec 22:15 | stop loss | -31% | -0.37 EUR |
+| NORMAL | [GABL](https://dexscreener.com/solana/GDYJ7L6dy6PgEfuer8pVN9MumoGMnhHJQzKDbxdD2i3N) | 31 Dec 22:15 | stop loss | -31% | -0.37 EUR |
 | TRAIL | [GABL](https://dexscreener.com/solana/GDYJ7L6dy6PgEfuer8pVN9MumoGMnhHJQzKDbxdD2i3N) | 31 Dec 22:09 | trailing stop | -18% | -0.22 EUR |
 | SCALP | [GABL](https://dexscreener.com/solana/GDYJ7L6dy6PgEfuer8pVN9MumoGMnhHJQzKDbxdD2i3N) | 31 Dec 22:09 | stop loss | -18% | -0.22 EUR |
 | RECOVER | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 22:05 | time limit | -2% | -0.08 EUR |
