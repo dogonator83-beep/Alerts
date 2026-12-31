@@ -4,9 +4,9 @@ Pretend money only. Times are UTC.
 
 **Normal: -4.07 EUR** | Closed: 15 | Won: 7
 
-**Scalp: +3.08 EUR** | Closed: 14 | Won: 7
+**Scalp: +2.86 EUR** | Closed: 15 | Won: 7
 
-**Trailing stop: +8.55 EUR** | Closed: 13 | Won: 5
+**Trailing stop: +8.33 EUR** | Closed: 14 | Won: 5
 
 **Capital recovery: +6.74 EUR** | Closed: 13 | Won: 7
 
@@ -14,8 +14,8 @@ Pretend money only. Times are UTC.
 
 | Week starting | Test | Trades | Won | Result |
 |---|---|---|---|---|
-| 2026-12-28 | Scalp | 13 | 6 | +1.18 EUR |
-| 2026-12-28 | Trailing stop | 13 | 5 | +8.55 EUR |
+| 2026-12-28 | Scalp | 14 | 6 | +0.96 EUR |
+| 2026-12-28 | Trailing stop | 14 | 5 | +8.33 EUR |
 | 2026-12-28 | Normal | 13 | 7 | +1.95 EUR |
 | 2026-12-28 | Capital recovery | 13 | 7 | +6.74 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
@@ -23,12 +23,17 @@ Pretend money only. Times are UTC.
 
 ## Open trades
 
-None right now.
+| Test | Coin | Bought | Entry price |
+|---|---|---|---|
+| NORMAL | [GABL](https://dexscreener.com/solana/GDYJ7L6dy6PgEfuer8pVN9MumoGMnhHJQzKDbxdD2i3N) | 31 Dec 22:05 | $0.00009694 |
+| RECOVER | [GABL](https://dexscreener.com/solana/GDYJ7L6dy6PgEfuer8pVN9MumoGMnhHJQzKDbxdD2i3N) | 31 Dec 22:05 | $0.00009694 |
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| TRAIL | [GABL](https://dexscreener.com/solana/GDYJ7L6dy6PgEfuer8pVN9MumoGMnhHJQzKDbxdD2i3N) | 31 Dec 22:09 | trailing stop | -18% | -0.22 EUR |
+| SCALP | [GABL](https://dexscreener.com/solana/GDYJ7L6dy6PgEfuer8pVN9MumoGMnhHJQzKDbxdD2i3N) | 31 Dec 22:09 | stop loss | -18% | -0.22 EUR |
 | RECOVER | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 22:05 | time limit | -2% | -0.08 EUR |
 | NORMAL | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 22:05 | time limit | -2% | -0.08 EUR |
 | TRAIL | [LUNARIANS](https://dexscreener.com/solana/EhZ7z9shhUvT1UgEKtsBwS5nXo4rrzXNiVdqT4tNxtyf) | 31 Dec 21:41 | trailing stop | -13% | -0.08 EUR |
@@ -90,10 +95,10 @@ Average result per pretend trade. Ignore until both sides have 30 or more trades
 
 | Signal | Yes | No |
 |---|---|---|
-| Fresh wallets among top 5 | no data | +0.09 EUR (13) |
-| Linked insider wallets | +0.02 EUR (9) | +0.25 EUR (4) |
-| Pullback entry | +0.20 EUR (8) | -0.09 EUR (5) |
-| Paid boost | +0.17 EUR (5) | +0.04 EUR (8) |
-| Community takeover | +0.03 EUR (1) | +0.10 EUR (12) |
-| Dev still holds | +0.09 EUR (2) | +0.09 EUR (11) |
-| Smart wallet holds it | no data | -0.07 EUR (1) |
+| Fresh wallets among top 5 | no data | +0.07 EUR (14) |
+| Linked insider wallets | -0.00 EUR (10) | +0.25 EUR (4) |
+| Pullback entry | +0.20 EUR (8) | -0.11 EUR (6) |
+| Paid boost | +0.17 EUR (5) | +0.01 EUR (9) |
+| Community takeover | +0.03 EUR (1) | +0.07 EUR (13) |
+| Dev still holds | +0.09 EUR (2) | +0.07 EUR (12) |
+| Smart wallet holds it | -0.22 EUR (1) | -0.07 EUR (1) |
