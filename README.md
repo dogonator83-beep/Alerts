@@ -2,7 +2,7 @@
 
 Pretend money only. Times are UTC.
 
-**Normal: -4.52 EUR** | Closed: 13 | Won: 6
+**Normal: -3.99 EUR** | Closed: 14 | Won: 7
 
 **Scalp: +3.15 EUR** | Closed: 13 | Won: 7
 
@@ -16,7 +16,7 @@ Pretend money only. Times are UTC.
 |---|---|---|---|---|
 | 2026-12-28 | Scalp | 12 | 6 | +1.25 EUR |
 | 2026-12-28 | Trailing stop | 12 | 5 | +8.63 EUR |
-| 2026-12-28 | Normal | 11 | 6 | +1.51 EUR |
+| 2026-12-28 | Normal | 12 | 7 | +2.03 EUR |
 | 2026-12-28 | Capital recovery | 11 | 6 | +6.43 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
 | 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
@@ -25,13 +25,13 @@ Pretend money only. Times are UTC.
 
 | Test | Coin | Bought | Entry price |
 |---|---|---|---|
-| NORMAL | [SAM](https://dexscreener.com/solana/C2RqLk5rsfWT9Wj5vrmmUS5NcFFaEedT1dTTtEQh3JWP) | 31 Dec 19:35 | $0.00011930 |
 | RECOVER | [SAM](https://dexscreener.com/solana/C2RqLk5rsfWT9Wj5vrmmUS5NcFFaEedT1dTTtEQh3JWP) | 31 Dec 19:35 | $0.00011930 |
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| NORMAL | [SAM](https://dexscreener.com/solana/C2RqLk5rsfWT9Wj5vrmmUS5NcFFaEedT1dTTtEQh3JWP) | 31 Dec 19:53 | take profit | +56% | +0.52 EUR |
 | TRAIL | [SAM](https://dexscreener.com/solana/C2RqLk5rsfWT9Wj5vrmmUS5NcFFaEedT1dTTtEQh3JWP) | 31 Dec 19:48 | trailing stop | +14% | +0.16 EUR |
 | SCALP | [SAM](https://dexscreener.com/solana/C2RqLk5rsfWT9Wj5vrmmUS5NcFFaEedT1dTTtEQh3JWP) | 31 Dec 19:45 | take profit | +38% | +0.21 EUR |
 | RECOVER | [2027](https://dexscreener.com/solana/7nRGxkNQCGdyptuKE1KspsF1jx8rZ61y9vjXNgFaoQtY) | 31 Dec 18:30 | time limit | +97% | +0.68 EUR |
