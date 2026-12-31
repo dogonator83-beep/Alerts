@@ -2,11 +2,11 @@
 
 Pretend money only. Times are UTC.
 
-**Normal: -4.66 EUR** | Closed: 12 | Won: 5
+**Normal: -4.52 EUR** | Closed: 13 | Won: 6
 
 **Scalp: +2.94 EUR** | Closed: 12 | Won: 6
 
-**Trailing stop: +8.56 EUR** | Closed: 10 | Won: 4
+**Trailing stop: +8.47 EUR** | Closed: 11 | Won: 4
 
 **Capital recovery: +5.75 EUR** | Closed: 10 | Won: 5
 
@@ -15,8 +15,8 @@ Pretend money only. Times are UTC.
 | Week starting | Test | Trades | Won | Result |
 |---|---|---|---|---|
 | 2026-12-28 | Scalp | 11 | 5 | +1.04 EUR |
-| 2026-12-28 | Trailing stop | 10 | 4 | +8.56 EUR |
-| 2026-12-28 | Normal | 10 | 5 | +1.36 EUR |
+| 2026-12-28 | Trailing stop | 11 | 4 | +8.47 EUR |
+| 2026-12-28 | Normal | 11 | 6 | +1.51 EUR |
 | 2026-12-28 | Capital recovery | 10 | 5 | +5.75 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
 | 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
@@ -25,14 +25,14 @@ Pretend money only. Times are UTC.
 
 | Test | Coin | Bought | Entry price |
 |---|---|---|---|
-| NORMAL | [2027](https://dexscreener.com/solana/7nRGxkNQCGdyptuKE1KspsF1jx8rZ61y9vjXNgFaoQtY) | 31 Dec 17:30 | $0.00012510 |
-| TRAIL | [2027](https://dexscreener.com/solana/7nRGxkNQCGdyptuKE1KspsF1jx8rZ61y9vjXNgFaoQtY) | 31 Dec 17:30 | $0.00012510 |
 | RECOVER | [2027](https://dexscreener.com/solana/7nRGxkNQCGdyptuKE1KspsF1jx8rZ61y9vjXNgFaoQtY) | 31 Dec 17:30 | $0.00012510 |
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| NORMAL | [2027](https://dexscreener.com/solana/7nRGxkNQCGdyptuKE1KspsF1jx8rZ61y9vjXNgFaoQtY) | 31 Dec 17:52 | take profit | +59% | +0.15 EUR |
+| TRAIL | [2027](https://dexscreener.com/solana/7nRGxkNQCGdyptuKE1KspsF1jx8rZ61y9vjXNgFaoQtY) | 31 Dec 17:49 | trailing stop | -1% | -0.09 EUR |
 | SCALP | [2027](https://dexscreener.com/solana/7nRGxkNQCGdyptuKE1KspsF1jx8rZ61y9vjXNgFaoQtY) | 31 Dec 17:45 | time limit | +18% | -0.03 EUR |
 | RECOVER | [2027](https://dexscreener.com/solana/3YswiqACiJAGteCMfDPuwbdgwrr3KCoVxLZ57QdEzggQ) | 31 Dec 17:16 | trailing stop | +95% | +0.85 EUR |
 | TRAIL | [2027](https://dexscreener.com/solana/3YswiqACiJAGteCMfDPuwbdgwrr3KCoVxLZ57QdEzggQ) | 31 Dec 17:08 | trailing stop | +50% | +0.39 EUR |
