@@ -23,7 +23,12 @@ Pretend money only. Times are UTC.
 
 ## Open trades
 
-None right now.
+| Test | Coin | Bought | Entry price |
+|---|---|---|---|
+| NORMAL | [faucet](https://dexscreener.com/solana/DLQ3S9Mt8LWdmbrPHaAn8Ke9sdfXj1T5tQc6Yfw9oPg2) | 31 Dec 07:25 | $0.00019320 |
+| SCALP | [faucet](https://dexscreener.com/solana/DLQ3S9Mt8LWdmbrPHaAn8Ke9sdfXj1T5tQc6Yfw9oPg2) | 31 Dec 07:25 | $0.00019320 |
+| TRAIL | [faucet](https://dexscreener.com/solana/DLQ3S9Mt8LWdmbrPHaAn8Ke9sdfXj1T5tQc6Yfw9oPg2) | 31 Dec 07:25 | $0.00019320 |
+| RECOVER | [faucet](https://dexscreener.com/solana/DLQ3S9Mt8LWdmbrPHaAn8Ke9sdfXj1T5tQc6Yfw9oPg2) | 31 Dec 07:25 | $0.00019320 |
 
 ## Closed trades
 
