@@ -2,38 +2,37 @@
 
 Pretend money only. Times are UTC.
 
-**Normal: -4.44 EUR** | Closed: 16 | Won: 7
+**Normal: -4.82 EUR** | Closed: 17 | Won: 7
 
-**Scalp: +2.86 EUR** | Closed: 15 | Won: 7
+**Scalp: +2.56 EUR** | Closed: 16 | Won: 7
 
-**Trailing stop: +8.33 EUR** | Closed: 14 | Won: 5
+**Trailing stop: +8.04 EUR** | Closed: 15 | Won: 5
 
-**Capital recovery: +6.37 EUR** | Closed: 14 | Won: 7
+**Capital recovery: +6.04 EUR** | Closed: 15 | Won: 7
 
 ## Weekly profit and loss
 
 | Week starting | Test | Trades | Won | Result |
 |---|---|---|---|---|
-| 2026-12-28 | Scalp | 14 | 6 | +0.96 EUR |
-| 2026-12-28 | Trailing stop | 14 | 5 | +8.33 EUR |
-| 2026-12-28 | Normal | 14 | 7 | +1.58 EUR |
-| 2026-12-28 | Capital recovery | 14 | 7 | +6.37 EUR |
+| 2026-12-28 | Scalp | 15 | 6 | +0.66 EUR |
+| 2026-12-28 | Trailing stop | 15 | 5 | +8.04 EUR |
+| 2026-12-28 | Normal | 15 | 7 | +1.21 EUR |
+| 2026-12-28 | Capital recovery | 15 | 7 | +6.04 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
 | 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
 
 ## Open trades
 
-| Test | Coin | Bought | Entry price |
-|---|---|---|---|
-| NORMAL | [Optimi](https://dexscreener.com/solana/Hn3JeUMzv9VTxvy697khhjTPnDhibEf7yXXuGMmaEkEC) | 31 Dec 22:30 | $0.00012530 |
-| SCALP | [Optimi](https://dexscreener.com/solana/Hn3JeUMzv9VTxvy697khhjTPnDhibEf7yXXuGMmaEkEC) | 31 Dec 22:30 | $0.00012530 |
-| TRAIL | [Optimi](https://dexscreener.com/solana/Hn3JeUMzv9VTxvy697khhjTPnDhibEf7yXXuGMmaEkEC) | 31 Dec 22:30 | $0.00012530 |
-| RECOVER | [Optimi](https://dexscreener.com/solana/Hn3JeUMzv9VTxvy697khhjTPnDhibEf7yXXuGMmaEkEC) | 31 Dec 22:30 | $0.00012530 |
+None right now.
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| NORMAL | [Optimi](https://dexscreener.com/solana/Hn3JeUMzv9VTxvy697khhjTPnDhibEf7yXXuGMmaEkEC) | 31 Dec 22:37 | stop loss | -30% | -0.38 EUR |
+| RECOVER | [Optimi](https://dexscreener.com/solana/Hn3JeUMzv9VTxvy697khhjTPnDhibEf7yXXuGMmaEkEC) | 31 Dec 22:35 | stop loss | -28% | -0.33 EUR |
+| TRAIL | [Optimi](https://dexscreener.com/solana/Hn3JeUMzv9VTxvy697khhjTPnDhibEf7yXXuGMmaEkEC) | 31 Dec 22:35 | trailing stop | -24% | -0.29 EUR |
+| SCALP | [Optimi](https://dexscreener.com/solana/Hn3JeUMzv9VTxvy697khhjTPnDhibEf7yXXuGMmaEkEC) | 31 Dec 22:35 | stop loss | -24% | -0.30 EUR |
 | RECOVER | [GABL](https://dexscreener.com/solana/GDYJ7L6dy6PgEfuer8pVN9MumoGMnhHJQzKDbxdD2i3N) | 31 Dec 22:15 | stop loss | -31% | -0.37 EUR |
 | NORMAL | [GABL](https://dexscreener.com/solana/GDYJ7L6dy6PgEfuer8pVN9MumoGMnhHJQzKDbxdD2i3N) | 31 Dec 22:15 | stop loss | -31% | -0.37 EUR |
 | TRAIL | [GABL](https://dexscreener.com/solana/GDYJ7L6dy6PgEfuer8pVN9MumoGMnhHJQzKDbxdD2i3N) | 31 Dec 22:09 | trailing stop | -18% | -0.22 EUR |
@@ -99,10 +98,10 @@ Average result per pretend trade. Ignore until both sides have 30 or more trades
 
 | Signal | Yes | No |
 |---|---|---|
-| Fresh wallets among top 5 | no data | +0.07 EUR (14) |
-| Linked insider wallets | -0.00 EUR (10) | +0.25 EUR (4) |
-| Pullback entry | +0.20 EUR (8) | -0.11 EUR (6) |
-| Paid boost | +0.17 EUR (5) | +0.01 EUR (9) |
-| Community takeover | +0.03 EUR (1) | +0.07 EUR (13) |
-| Dev still holds | +0.09 EUR (2) | +0.07 EUR (12) |
-| Smart wallet holds it | -0.22 EUR (1) | -0.07 EUR (1) |
+| Fresh wallets among top 5 | no data | +0.04 EUR (15) |
+| Linked insider wallets | -0.03 EUR (11) | +0.25 EUR (4) |
+| Pullback entry | +0.15 EUR (9) | -0.11 EUR (6) |
+| Paid boost | +0.17 EUR (5) | -0.02 EUR (10) |
+| Community takeover | +0.03 EUR (1) | +0.05 EUR (14) |
+| Dev still holds | +0.09 EUR (2) | +0.04 EUR (13) |
+| Smart wallet holds it | -0.22 EUR (1) | -0.19 EUR (2) |
