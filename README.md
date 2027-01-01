@@ -4,20 +4,20 @@ Pretend money only. Times are UTC.
 
 **Normal: -4.10 EUR** | Closed: 21 | Won: 10
 
-**Scalp: +2.04 EUR** | Closed: 20 | Won: 8
+**Scalp: +1.79 EUR** | Closed: 21 | Won: 8
 
-**Trailing stop: +7.30 EUR** | Closed: 19 | Won: 5
+**Trailing stop: +6.98 EUR** | Closed: 20 | Won: 5
 
-**Capital recovery: +5.78 EUR** | Closed: 19 | Won: 9
+**Capital recovery: +5.47 EUR** | Closed: 20 | Won: 9
 
 ## Weekly profit and loss
 
 | Week starting | Test | Trades | Won | Result |
 |---|---|---|---|---|
-| 2026-12-28 | Scalp | 19 | 7 | +0.14 EUR |
-| 2026-12-28 | Trailing stop | 19 | 5 | +7.30 EUR |
+| 2026-12-28 | Scalp | 20 | 7 | -0.11 EUR |
+| 2026-12-28 | Trailing stop | 20 | 5 | +6.98 EUR |
 | 2026-12-28 | Normal | 19 | 10 | +1.93 EUR |
-| 2026-12-28 | Capital recovery | 19 | 9 | +5.78 EUR |
+| 2026-12-28 | Capital recovery | 20 | 9 | +5.47 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
 | 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
 
@@ -26,14 +26,14 @@ Pretend money only. Times are UTC.
 | Test | Coin | Bought | Entry price |
 |---|---|---|---|
 | NORMAL | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:30 | $0.00017150 |
-| SCALP | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:30 | $0.00017150 |
-| TRAIL | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:30 | $0.00017150 |
-| RECOVER | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:30 | $0.00017150 |
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| SCALP | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:41 | stop loss | -21% | -0.25 EUR |
+| RECOVER | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:40 | stop loss | -13% | -0.31 EUR |
+| TRAIL | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:40 | trailing stop | -13% | -0.32 EUR |
 | NORMAL | [Quake](https://dexscreener.com/solana/DZq3uHWMMHW59TP56RuVmBEsCCcspio48SG6Zc8Xq1qr) | 01 Jan 19:35 | stop loss | -35% | -0.50 EUR |
 | SCALP | [Quake](https://dexscreener.com/solana/DZq3uHWMMHW59TP56RuVmBEsCCcspio48SG6Zc8Xq1qr) | 01 Jan 19:27 | stop loss | -16% | -0.33 EUR |
 | RECOVER | [Quake](https://dexscreener.com/solana/DZq3uHWMMHW59TP56RuVmBEsCCcspio48SG6Zc8Xq1qr) | 01 Jan 19:27 | stop loss | -8% | -0.33 EUR |
@@ -119,10 +119,10 @@ Average result per pretend trade. Ignore until both sides have 30 or more trades
 
 | Signal | Yes | No |
 |---|---|---|
-| Fresh wallets among top 5 | no data | +0.01 EUR (19) |
-| Linked insider wallets | -0.07 EUR (13) | +0.17 EUR (6) |
-| Pullback entry | +0.08 EUR (12) | -0.12 EUR (7) |
-| Paid boost | +0.11 EUR (6) | -0.04 EUR (13) |
-| Community takeover | +0.03 EUR (1) | +0.01 EUR (18) |
-| Dev still holds | -0.01 EUR (3) | +0.01 EUR (16) |
-| Smart wallet holds it | -0.22 EUR (1) | -0.15 EUR (6) |
+| Fresh wallets among top 5 | no data | -0.01 EUR (20) |
+| Linked insider wallets | -0.08 EUR (14) | +0.17 EUR (6) |
+| Pullback entry | +0.06 EUR (13) | -0.12 EUR (7) |
+| Paid boost | +0.11 EUR (6) | -0.06 EUR (14) |
+| Community takeover | +0.03 EUR (1) | -0.01 EUR (19) |
+| Dev still holds | -0.01 EUR (3) | -0.01 EUR (17) |
+| Smart wallet holds it | -0.22 EUR (1) | -0.16 EUR (7) |
