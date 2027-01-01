@@ -6,7 +6,7 @@ Pretend money only. Times are UTC.
 
 **Scalp: +2.37 EUR** | Closed: 19 | Won: 8
 
-**Trailing stop: +7.55 EUR** | Closed: 18 | Won: 5
+**Trailing stop: +7.30 EUR** | Closed: 19 | Won: 5
 
 **Capital recovery: +6.11 EUR** | Closed: 18 | Won: 9
 
@@ -15,7 +15,7 @@ Pretend money only. Times are UTC.
 | Week starting | Test | Trades | Won | Result |
 |---|---|---|---|---|
 | 2026-12-28 | Scalp | 18 | 7 | +0.47 EUR |
-| 2026-12-28 | Trailing stop | 18 | 5 | +7.55 EUR |
+| 2026-12-28 | Trailing stop | 19 | 5 | +7.30 EUR |
 | 2026-12-28 | Normal | 18 | 10 | +2.43 EUR |
 | 2026-12-28 | Capital recovery | 18 | 9 | +6.11 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
@@ -23,12 +23,17 @@ Pretend money only. Times are UTC.
 
 ## Open trades
 
-None right now.
+| Test | Coin | Bought | Entry price |
+|---|---|---|---|
+| NORMAL | [Quake](https://dexscreener.com/solana/DZq3uHWMMHW59TP56RuVmBEsCCcspio48SG6Zc8Xq1qr) | 01 Jan 19:20 | $0.00013630 |
+| SCALP | [Quake](https://dexscreener.com/solana/DZq3uHWMMHW59TP56RuVmBEsCCcspio48SG6Zc8Xq1qr) | 01 Jan 19:20 | $0.00013630 |
+| RECOVER | [Quake](https://dexscreener.com/solana/DZq3uHWMMHW59TP56RuVmBEsCCcspio48SG6Zc8Xq1qr) | 01 Jan 19:20 | $0.00013630 |
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| TRAIL | [Quake](https://dexscreener.com/solana/DZq3uHWMMHW59TP56RuVmBEsCCcspio48SG6Zc8Xq1qr) | 01 Jan 19:22 | trailing stop | -8% | -0.25 EUR |
 | RECOVER | [GG](https://dexscreener.com/solana/2LP6Gh2gL4Ez1Minkr3P9arypMXJLq9pWW96ttoy498q) | 01 Jan 18:30 | time limit | +37% | +0.31 EUR |
 | NORMAL | [GG](https://dexscreener.com/solana/2LP6Gh2gL4Ez1Minkr3P9arypMXJLq9pWW96ttoy498q) | 01 Jan 17:53 | take profit | +56% | +0.54 EUR |
 | TRAIL | [GG](https://dexscreener.com/solana/2LP6Gh2gL4Ez1Minkr3P9arypMXJLq9pWW96ttoy498q) | 01 Jan 17:32 | trailing stop | -17% | -0.16 EUR |
