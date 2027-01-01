@@ -2,7 +2,7 @@
 
 Pretend money only. Times are UTC.
 
-**Normal: -4.10 EUR** | Closed: 21 | Won: 10
+**Normal: -4.46 EUR** | Closed: 22 | Won: 10
 
 **Scalp: +1.79 EUR** | Closed: 21 | Won: 8
 
@@ -16,21 +16,20 @@ Pretend money only. Times are UTC.
 |---|---|---|---|---|
 | 2026-12-28 | Scalp | 20 | 7 | -0.11 EUR |
 | 2026-12-28 | Trailing stop | 20 | 5 | +6.98 EUR |
-| 2026-12-28 | Normal | 19 | 10 | +1.93 EUR |
+| 2026-12-28 | Normal | 20 | 10 | +1.57 EUR |
 | 2026-12-28 | Capital recovery | 20 | 9 | +5.47 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
 | 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
 
 ## Open trades
 
-| Test | Coin | Bought | Entry price |
-|---|---|---|---|
-| NORMAL | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:30 | $0.00017150 |
+None right now.
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| NORMAL | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:50 | stop loss | -38% | -0.36 EUR |
 | SCALP | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:41 | stop loss | -21% | -0.25 EUR |
 | RECOVER | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:40 | stop loss | -13% | -0.31 EUR |
 | TRAIL | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:40 | trailing stop | -13% | -0.32 EUR |
