@@ -4,7 +4,7 @@ Pretend money only. Times are UTC.
 
 **Normal: -4.77 EUR** | Closed: 18 | Won: 8
 
-**Scalp: +2.39 EUR** | Closed: 17 | Won: 7
+**Scalp: +2.56 EUR** | Closed: 18 | Won: 8
 
 **Trailing stop: +7.71 EUR** | Closed: 17 | Won: 5
 
@@ -14,7 +14,7 @@ Pretend money only. Times are UTC.
 
 | Week starting | Test | Trades | Won | Result |
 |---|---|---|---|---|
-| 2026-12-28 | Scalp | 16 | 6 | +0.48 EUR |
+| 2026-12-28 | Scalp | 17 | 7 | +0.66 EUR |
 | 2026-12-28 | Trailing stop | 17 | 5 | +7.71 EUR |
 | 2026-12-28 | Normal | 16 | 8 | +1.25 EUR |
 | 2026-12-28 | Capital recovery | 16 | 8 | +6.09 EUR |
@@ -26,13 +26,13 @@ Pretend money only. Times are UTC.
 | Test | Coin | Bought | Entry price |
 |---|---|---|---|
 | NORMAL | [DIABLO](https://dexscreener.com/solana/6J5kchnaKiLM8b7ZQe8HZ71io2jG3XTzFC7ZP3YUrxYm) | 01 Jan 13:20 | $0.00010240 |
-| SCALP | [DIABLO](https://dexscreener.com/solana/6J5kchnaKiLM8b7ZQe8HZ71io2jG3XTzFC7ZP3YUrxYm) | 01 Jan 13:20 | $0.00010240 |
 | RECOVER | [DIABLO](https://dexscreener.com/solana/6J5kchnaKiLM8b7ZQe8HZ71io2jG3XTzFC7ZP3YUrxYm) | 01 Jan 13:20 | $0.00010240 |
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| SCALP | [DIABLO](https://dexscreener.com/solana/6J5kchnaKiLM8b7ZQe8HZ71io2jG3XTzFC7ZP3YUrxYm) | 01 Jan 13:28 | take profit | +33% | +0.18 EUR |
 | TRAIL | [DIABLO](https://dexscreener.com/solana/6J5kchnaKiLM8b7ZQe8HZ71io2jG3XTzFC7ZP3YUrxYm) | 01 Jan 13:23 | trailing stop | -15% | -0.15 EUR |
 | RECOVER | [DEX](https://dexscreener.com/solana/9EK8ogJy6oA9GtpR7jh2xFa98tCTxyB96HwTtN1DKn19) | 01 Jan 11:05 | time limit | +4% | +0.04 EUR |
 | NORMAL | [DEX](https://dexscreener.com/solana/9EK8ogJy6oA9GtpR7jh2xFa98tCTxyB96HwTtN1DKn19) | 01 Jan 11:05 | time limit | +4% | +0.04 EUR |
@@ -107,10 +107,10 @@ Average result per pretend trade. Ignore until both sides have 30 or more trades
 
 | Signal | Yes | No |
 |---|---|---|
-| Fresh wallets among top 5 | no data | +0.03 EUR (16) |
-| Linked insider wallets | -0.03 EUR (11) | +0.17 EUR (5) |
-| Pullback entry | +0.15 EUR (9) | -0.12 EUR (7) |
-| Paid boost | +0.11 EUR (6) | -0.02 EUR (10) |
-| Community takeover | +0.03 EUR (1) | +0.03 EUR (15) |
-| Dev still holds | +0.09 EUR (2) | +0.02 EUR (14) |
-| Smart wallet holds it | -0.22 EUR (1) | -0.18 EUR (3) |
+| Fresh wallets among top 5 | no data | +0.04 EUR (17) |
+| Linked insider wallets | -0.03 EUR (11) | +0.17 EUR (6) |
+| Pullback entry | +0.15 EUR (10) | -0.12 EUR (7) |
+| Paid boost | +0.11 EUR (6) | -0.00 EUR (11) |
+| Community takeover | +0.03 EUR (1) | +0.04 EUR (16) |
+| Dev still holds | +0.09 EUR (2) | +0.03 EUR (15) |
+| Smart wallet holds it | -0.22 EUR (1) | -0.09 EUR (4) |
