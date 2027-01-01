@@ -4,20 +4,20 @@ Pretend money only. Times are UTC.
 
 **Normal: -3.60 EUR** | Closed: 20 | Won: 10
 
-**Scalp: +2.37 EUR** | Closed: 19 | Won: 8
+**Scalp: +2.04 EUR** | Closed: 20 | Won: 8
 
 **Trailing stop: +7.30 EUR** | Closed: 19 | Won: 5
 
-**Capital recovery: +6.11 EUR** | Closed: 18 | Won: 9
+**Capital recovery: +5.78 EUR** | Closed: 19 | Won: 9
 
 ## Weekly profit and loss
 
 | Week starting | Test | Trades | Won | Result |
 |---|---|---|---|---|
-| 2026-12-28 | Scalp | 18 | 7 | +0.47 EUR |
+| 2026-12-28 | Scalp | 19 | 7 | +0.14 EUR |
 | 2026-12-28 | Trailing stop | 19 | 5 | +7.30 EUR |
 | 2026-12-28 | Normal | 18 | 10 | +2.43 EUR |
-| 2026-12-28 | Capital recovery | 18 | 9 | +6.11 EUR |
+| 2026-12-28 | Capital recovery | 19 | 9 | +5.78 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
 | 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
 
@@ -26,13 +26,13 @@ Pretend money only. Times are UTC.
 | Test | Coin | Bought | Entry price |
 |---|---|---|---|
 | NORMAL | [Quake](https://dexscreener.com/solana/DZq3uHWMMHW59TP56RuVmBEsCCcspio48SG6Zc8Xq1qr) | 01 Jan 19:20 | $0.00013630 |
-| SCALP | [Quake](https://dexscreener.com/solana/DZq3uHWMMHW59TP56RuVmBEsCCcspio48SG6Zc8Xq1qr) | 01 Jan 19:20 | $0.00013630 |
-| RECOVER | [Quake](https://dexscreener.com/solana/DZq3uHWMMHW59TP56RuVmBEsCCcspio48SG6Zc8Xq1qr) | 01 Jan 19:20 | $0.00013630 |
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| SCALP | [Quake](https://dexscreener.com/solana/DZq3uHWMMHW59TP56RuVmBEsCCcspio48SG6Zc8Xq1qr) | 01 Jan 19:27 | stop loss | -16% | -0.33 EUR |
+| RECOVER | [Quake](https://dexscreener.com/solana/DZq3uHWMMHW59TP56RuVmBEsCCcspio48SG6Zc8Xq1qr) | 01 Jan 19:27 | stop loss | -8% | -0.33 EUR |
 | TRAIL | [Quake](https://dexscreener.com/solana/DZq3uHWMMHW59TP56RuVmBEsCCcspio48SG6Zc8Xq1qr) | 01 Jan 19:22 | trailing stop | -8% | -0.25 EUR |
 | RECOVER | [GG](https://dexscreener.com/solana/2LP6Gh2gL4Ez1Minkr3P9arypMXJLq9pWW96ttoy498q) | 01 Jan 18:30 | time limit | +37% | +0.31 EUR |
 | NORMAL | [GG](https://dexscreener.com/solana/2LP6Gh2gL4Ez1Minkr3P9arypMXJLq9pWW96ttoy498q) | 01 Jan 17:53 | take profit | +56% | +0.54 EUR |
@@ -115,10 +115,10 @@ Average result per pretend trade. Ignore until both sides have 30 or more trades
 
 | Signal | Yes | No |
 |---|---|---|
-| Fresh wallets among top 5 | no data | +0.03 EUR (18) |
-| Linked insider wallets | -0.04 EUR (12) | +0.17 EUR (6) |
-| Pullback entry | +0.12 EUR (11) | -0.12 EUR (7) |
-| Paid boost | +0.11 EUR (6) | -0.02 EUR (12) |
-| Community takeover | +0.03 EUR (1) | +0.03 EUR (17) |
-| Dev still holds | -0.01 EUR (3) | +0.03 EUR (15) |
-| Smart wallet holds it | -0.22 EUR (1) | -0.11 EUR (5) |
+| Fresh wallets among top 5 | no data | +0.01 EUR (19) |
+| Linked insider wallets | -0.07 EUR (13) | +0.17 EUR (6) |
+| Pullback entry | +0.08 EUR (12) | -0.12 EUR (7) |
+| Paid boost | +0.11 EUR (6) | -0.04 EUR (13) |
+| Community takeover | +0.03 EUR (1) | +0.01 EUR (18) |
+| Dev still holds | -0.01 EUR (3) | +0.01 EUR (16) |
+| Smart wallet holds it | -0.22 EUR (1) | -0.15 EUR (6) |
