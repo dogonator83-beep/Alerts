@@ -23,7 +23,12 @@ Pretend money only. Times are UTC.
 
 ## Open trades
 
-None right now.
+| Test | Coin | Bought | Entry price |
+|---|---|---|---|
+| NORMAL | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:30 | $0.00017150 |
+| SCALP | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:30 | $0.00017150 |
+| TRAIL | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:30 | $0.00017150 |
+| RECOVER | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:30 | $0.00017150 |
 
 ## Closed trades
 
