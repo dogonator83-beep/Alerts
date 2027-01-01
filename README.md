@@ -2,7 +2,7 @@
 
 Pretend money only. Times are UTC.
 
-**Normal: -4.77 EUR** | Closed: 18 | Won: 8
+**Normal: -4.14 EUR** | Closed: 19 | Won: 9
 
 **Scalp: +2.56 EUR** | Closed: 18 | Won: 8
 
@@ -16,21 +16,20 @@ Pretend money only. Times are UTC.
 |---|---|---|---|---|
 | 2026-12-28 | Scalp | 17 | 7 | +0.66 EUR |
 | 2026-12-28 | Trailing stop | 17 | 5 | +7.71 EUR |
-| 2026-12-28 | Normal | 16 | 8 | +1.25 EUR |
+| 2026-12-28 | Normal | 17 | 9 | +1.88 EUR |
 | 2026-12-28 | Capital recovery | 17 | 8 | +5.80 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
 | 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
 
 ## Open trades
 
-| Test | Coin | Bought | Entry price |
-|---|---|---|---|
-| NORMAL | [DIABLO](https://dexscreener.com/solana/6J5kchnaKiLM8b7ZQe8HZ71io2jG3XTzFC7ZP3YUrxYm) | 01 Jan 13:20 | $0.00010240 |
+None right now.
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| NORMAL | [DIABLO](https://dexscreener.com/solana/6J5kchnaKiLM8b7ZQe8HZ71io2jG3XTzFC7ZP3YUrxYm) | 01 Jan 13:51 | take profit | +61% | +0.63 EUR |
 | RECOVER | [DIABLO](https://dexscreener.com/solana/6J5kchnaKiLM8b7ZQe8HZ71io2jG3XTzFC7ZP3YUrxYm) | 01 Jan 13:42 | stop loss | -8% | -0.29 EUR |
 | SCALP | [DIABLO](https://dexscreener.com/solana/6J5kchnaKiLM8b7ZQe8HZ71io2jG3XTzFC7ZP3YUrxYm) | 01 Jan 13:28 | take profit | +33% | +0.18 EUR |
 | TRAIL | [DIABLO](https://dexscreener.com/solana/6J5kchnaKiLM8b7ZQe8HZ71io2jG3XTzFC7ZP3YUrxYm) | 01 Jan 13:23 | trailing stop | -15% | -0.15 EUR |
