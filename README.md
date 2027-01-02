@@ -6,7 +6,7 @@ Pretend money only. Times are UTC.
 
 **Scalp: +2.11 EUR** | Closed: 22 | Won: 9
 
-**Trailing stop: +6.98 EUR** | Closed: 20 | Won: 5
+**Trailing stop: +7.90 EUR** | Closed: 21 | Won: 6
 
 **Capital recovery: +5.47 EUR** | Closed: 20 | Won: 9
 
@@ -15,7 +15,7 @@ Pretend money only. Times are UTC.
 | Week starting | Test | Trades | Won | Result |
 |---|---|---|---|---|
 | 2026-12-28 | Scalp | 21 | 8 | +0.21 EUR |
-| 2026-12-28 | Trailing stop | 20 | 5 | +6.98 EUR |
+| 2026-12-28 | Trailing stop | 21 | 6 | +7.90 EUR |
 | 2026-12-28 | Normal | 21 | 11 | +2.52 EUR |
 | 2026-12-28 | Capital recovery | 20 | 9 | +5.47 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
@@ -25,13 +25,13 @@ Pretend money only. Times are UTC.
 
 | Test | Coin | Bought | Entry price |
 |---|---|---|---|
-| TRAIL | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:35 | $0.00011550 |
 | RECOVER | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:35 | $0.00011550 |
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| TRAIL | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:57 | trailing stop | +90% | +0.92 EUR |
 | NORMAL | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:47 | take profit | +86% | +0.96 EUR |
 | SCALP | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:47 | take profit | +31% | +0.32 EUR |
 | NORMAL | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:50 | stop loss | -38% | -0.36 EUR |
