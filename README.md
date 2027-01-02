@@ -2,9 +2,9 @@
 
 Pretend money only. Times are UTC.
 
-**Normal: -4.46 EUR** | Closed: 22 | Won: 10
+**Normal: -3.50 EUR** | Closed: 23 | Won: 11
 
-**Scalp: +1.79 EUR** | Closed: 21 | Won: 8
+**Scalp: +2.11 EUR** | Closed: 22 | Won: 9
 
 **Trailing stop: +6.98 EUR** | Closed: 20 | Won: 5
 
@@ -14,9 +14,9 @@ Pretend money only. Times are UTC.
 
 | Week starting | Test | Trades | Won | Result |
 |---|---|---|---|---|
-| 2026-12-28 | Scalp | 20 | 7 | -0.11 EUR |
+| 2026-12-28 | Scalp | 21 | 8 | +0.21 EUR |
 | 2026-12-28 | Trailing stop | 20 | 5 | +6.98 EUR |
-| 2026-12-28 | Normal | 20 | 10 | +1.57 EUR |
+| 2026-12-28 | Normal | 21 | 11 | +2.52 EUR |
 | 2026-12-28 | Capital recovery | 20 | 9 | +5.47 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
 | 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
@@ -25,8 +25,6 @@ Pretend money only. Times are UTC.
 
 | Test | Coin | Bought | Entry price |
 |---|---|---|---|
-| NORMAL | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:35 | $0.00011550 |
-| SCALP | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:35 | $0.00011550 |
 | TRAIL | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:35 | $0.00011550 |
 | RECOVER | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:35 | $0.00011550 |
 
@@ -34,6 +32,8 @@ Pretend money only. Times are UTC.
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| NORMAL | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:47 | take profit | +86% | +0.96 EUR |
+| SCALP | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:47 | take profit | +31% | +0.32 EUR |
 | NORMAL | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:50 | stop loss | -38% | -0.36 EUR |
 | SCALP | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:41 | stop loss | -21% | -0.25 EUR |
 | RECOVER | [NEMOTRON](https://dexscreener.com/solana/7m1ZhPfGiD2zZRuDpfqP6YBFZUfNsTyhH7MLagfdELiF) | 01 Jan 20:40 | stop loss | -13% | -0.31 EUR |
@@ -123,10 +123,10 @@ Average result per pretend trade. Ignore until both sides have 30 or more trades
 
 | Signal | Yes | No |
 |---|---|---|
-| Fresh wallets among top 5 | no data | -0.01 EUR (20) |
-| Linked insider wallets | -0.08 EUR (14) | +0.17 EUR (6) |
-| Pullback entry | +0.06 EUR (13) | -0.12 EUR (7) |
-| Paid boost | +0.11 EUR (6) | -0.06 EUR (14) |
-| Community takeover | +0.03 EUR (1) | -0.01 EUR (19) |
-| Dev still holds | -0.01 EUR (3) | -0.01 EUR (17) |
-| Smart wallet holds it | -0.22 EUR (1) | -0.16 EUR (7) |
+| Fresh wallets among top 5 | no data | +0.01 EUR (21) |
+| Linked insider wallets | -0.05 EUR (15) | +0.17 EUR (6) |
+| Pullback entry | +0.08 EUR (14) | -0.12 EUR (7) |
+| Paid boost | +0.11 EUR (6) | -0.03 EUR (15) |
+| Community takeover | +0.03 EUR (1) | +0.01 EUR (20) |
+| Dev still holds | +0.07 EUR (4) | -0.01 EUR (17) |
+| Smart wallet holds it | -0.22 EUR (1) | -0.10 EUR (8) |
