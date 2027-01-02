@@ -8,7 +8,7 @@ Pretend money only. Times are UTC.
 
 **Trailing stop: +7.97 EUR** | Closed: 22 | Won: 7
 
-**Capital recovery: +6.34 EUR** | Closed: 21 | Won: 10
+**Capital recovery: +6.80 EUR** | Closed: 22 | Won: 11
 
 ## Weekly profit and loss
 
@@ -17,20 +17,19 @@ Pretend money only. Times are UTC.
 | 2026-12-28 | Scalp | 22 | 9 | +0.50 EUR |
 | 2026-12-28 | Trailing stop | 22 | 7 | +7.97 EUR |
 | 2026-12-28 | Normal | 22 | 12 | +2.99 EUR |
-| 2026-12-28 | Capital recovery | 21 | 10 | +6.34 EUR |
+| 2026-12-28 | Capital recovery | 22 | 11 | +6.80 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
 | 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
 
 ## Open trades
 
-| Test | Coin | Bought | Entry price |
-|---|---|---|---|
-| RECOVER | [XGames](https://dexscreener.com/solana/7KeRRds3fXgVfTzQh93v5nLewTCmeh4MLqqcCs38r54w) | 02 Jan 14:50 | $0.00011640 |
+None right now.
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| RECOVER | [XGames](https://dexscreener.com/solana/7KeRRds3fXgVfTzQh93v5nLewTCmeh4MLqqcCs38r54w) | 02 Jan 15:50 | time limit | +40% | +0.46 EUR |
 | NORMAL | [XGames](https://dexscreener.com/solana/7KeRRds3fXgVfTzQh93v5nLewTCmeh4MLqqcCs38r54w) | 02 Jan 15:03 | take profit | +58% | +0.46 EUR |
 | TRAIL | [XGames](https://dexscreener.com/solana/7KeRRds3fXgVfTzQh93v5nLewTCmeh4MLqqcCs38r54w) | 02 Jan 14:58 | trailing stop | +17% | +0.07 EUR |
 | SCALP | [XGames](https://dexscreener.com/solana/7KeRRds3fXgVfTzQh93v5nLewTCmeh4MLqqcCs38r54w) | 02 Jan 14:53 | take profit | +33% | +0.29 EUR |
