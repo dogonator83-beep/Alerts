@@ -2,11 +2,11 @@
 
 Pretend money only. Times are UTC.
 
-**Normal: -3.04 EUR** | Closed: 24 | Won: 12
+**Normal: -3.32 EUR** | Closed: 25 | Won: 12
 
-**Scalp: +2.40 EUR** | Closed: 23 | Won: 10
+**Scalp: +2.23 EUR** | Closed: 24 | Won: 10
 
-**Trailing stop: +7.97 EUR** | Closed: 22 | Won: 7
+**Trailing stop: +7.80 EUR** | Closed: 23 | Won: 7
 
 **Capital recovery: +6.80 EUR** | Closed: 22 | Won: 11
 
@@ -14,21 +14,26 @@ Pretend money only. Times are UTC.
 
 | Week starting | Test | Trades | Won | Result |
 |---|---|---|---|---|
-| 2026-12-28 | Scalp | 22 | 9 | +0.50 EUR |
-| 2026-12-28 | Trailing stop | 22 | 7 | +7.97 EUR |
-| 2026-12-28 | Normal | 22 | 12 | +2.99 EUR |
+| 2026-12-28 | Scalp | 23 | 9 | +0.33 EUR |
+| 2026-12-28 | Trailing stop | 23 | 7 | +7.80 EUR |
+| 2026-12-28 | Normal | 23 | 12 | +2.71 EUR |
 | 2026-12-28 | Capital recovery | 22 | 11 | +6.80 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
 | 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
 
 ## Open trades
 
-None right now.
+| Test | Coin | Bought | Entry price |
+|---|---|---|---|
+| RECOVER | [MCF](https://dexscreener.com/solana/DMxGGLjd3QQcW8WnwUhwBsXYU6UhxK3k5fH2wwXxJT2F) | 02 Jan 16:31 | $0.00010610 |
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| NORMAL | [MCF](https://dexscreener.com/solana/DMxGGLjd3QQcW8WnwUhwBsXYU6UhxK3k5fH2wwXxJT2F) | 02 Jan 16:36 | stop loss | -33% | -0.28 EUR |
+| TRAIL | [MCF](https://dexscreener.com/solana/DMxGGLjd3QQcW8WnwUhwBsXYU6UhxK3k5fH2wwXxJT2F) | 02 Jan 16:32 | trailing stop | -17% | -0.17 EUR |
+| SCALP | [MCF](https://dexscreener.com/solana/DMxGGLjd3QQcW8WnwUhwBsXYU6UhxK3k5fH2wwXxJT2F) | 02 Jan 16:32 | stop loss | -17% | -0.17 EUR |
 | RECOVER | [XGames](https://dexscreener.com/solana/7KeRRds3fXgVfTzQh93v5nLewTCmeh4MLqqcCs38r54w) | 02 Jan 15:50 | time limit | +40% | +0.46 EUR |
 | NORMAL | [XGames](https://dexscreener.com/solana/7KeRRds3fXgVfTzQh93v5nLewTCmeh4MLqqcCs38r54w) | 02 Jan 15:03 | take profit | +58% | +0.46 EUR |
 | TRAIL | [XGames](https://dexscreener.com/solana/7KeRRds3fXgVfTzQh93v5nLewTCmeh4MLqqcCs38r54w) | 02 Jan 14:58 | trailing stop | +17% | +0.07 EUR |
@@ -126,10 +131,10 @@ Average result per pretend trade. Ignore until both sides have 30 or more trades
 
 | Signal | Yes | No |
 |---|---|---|
-| Fresh wallets among top 5 | no data | +0.02 EUR (22) |
-| Linked insider wallets | -0.03 EUR (16) | +0.17 EUR (6) |
-| Pullback entry | +0.09 EUR (15) | -0.12 EUR (7) |
-| Paid boost | +0.11 EUR (6) | -0.01 EUR (16) |
-| Community takeover | +0.03 EUR (1) | +0.02 EUR (21) |
-| Dev still holds | +0.07 EUR (4) | +0.01 EUR (18) |
-| Smart wallet holds it | -0.22 EUR (1) | -0.06 EUR (9) |
+| Fresh wallets among top 5 | no data | +0.01 EUR (23) |
+| Linked insider wallets | -0.04 EUR (17) | +0.17 EUR (6) |
+| Pullback entry | +0.07 EUR (16) | -0.12 EUR (7) |
+| Paid boost | +0.11 EUR (6) | -0.02 EUR (17) |
+| Community takeover | +0.03 EUR (1) | +0.01 EUR (22) |
+| Dev still holds | +0.07 EUR (4) | +0.00 EUR (19) |
+| Smart wallet holds it | -0.22 EUR (1) | -0.07 EUR (10) |
