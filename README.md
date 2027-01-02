@@ -23,7 +23,12 @@ Pretend money only. Times are UTC.
 
 ## Open trades
 
-None right now.
+| Test | Coin | Bought | Entry price |
+|---|---|---|---|
+| NORMAL | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:35 | $0.00011550 |
+| SCALP | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:35 | $0.00011550 |
+| TRAIL | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:35 | $0.00011550 |
+| RECOVER | [CREATE](https://dexscreener.com/solana/2tAzKnL58y3oanjkJuEQuHpS8X4GdAYB2eFejcqkDwSu) | 02 Jan 03:35 | $0.00011550 |
 
 ## Closed trades
 
