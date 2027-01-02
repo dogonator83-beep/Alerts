@@ -8,7 +8,7 @@ Pretend money only. Times are UTC.
 
 **Trailing stop: +7.80 EUR** | Closed: 23 | Won: 7
 
-**Capital recovery: +6.80 EUR** | Closed: 22 | Won: 11
+**Capital recovery: +6.50 EUR** | Closed: 23 | Won: 11
 
 ## Weekly profit and loss
 
@@ -17,20 +17,19 @@ Pretend money only. Times are UTC.
 | 2026-12-28 | Scalp | 23 | 9 | +0.33 EUR |
 | 2026-12-28 | Trailing stop | 23 | 7 | +7.80 EUR |
 | 2026-12-28 | Normal | 23 | 12 | +2.71 EUR |
-| 2026-12-28 | Capital recovery | 22 | 11 | +6.80 EUR |
+| 2026-12-28 | Capital recovery | 23 | 11 | +6.50 EUR |
 | 2026-12-21 | Scalp | 1 | 1 | +1.90 EUR |
 | 2026-12-21 | Normal | 1 | 0 | -2.31 EUR |
 
 ## Open trades
 
-| Test | Coin | Bought | Entry price |
-|---|---|---|---|
-| RECOVER | [MCF](https://dexscreener.com/solana/DMxGGLjd3QQcW8WnwUhwBsXYU6UhxK3k5fH2wwXxJT2F) | 02 Jan 16:31 | $0.00010610 |
+None right now.
 
 ## Closed trades
 
 | Test | Coin | Closed | Why | Price move | Result |
 |---|---|---|---|---|---|
+| RECOVER | [MCF](https://dexscreener.com/solana/DMxGGLjd3QQcW8WnwUhwBsXYU6UhxK3k5fH2wwXxJT2F) | 02 Jan 16:38 | stop loss | -31% | -0.29 EUR |
 | NORMAL | [MCF](https://dexscreener.com/solana/DMxGGLjd3QQcW8WnwUhwBsXYU6UhxK3k5fH2wwXxJT2F) | 02 Jan 16:36 | stop loss | -33% | -0.28 EUR |
 | TRAIL | [MCF](https://dexscreener.com/solana/DMxGGLjd3QQcW8WnwUhwBsXYU6UhxK3k5fH2wwXxJT2F) | 02 Jan 16:32 | trailing stop | -17% | -0.17 EUR |
 | SCALP | [MCF](https://dexscreener.com/solana/DMxGGLjd3QQcW8WnwUhwBsXYU6UhxK3k5fH2wwXxJT2F) | 02 Jan 16:32 | stop loss | -17% | -0.17 EUR |
